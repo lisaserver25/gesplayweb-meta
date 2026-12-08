@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MetaGest — Buscador de películas y series</title>
+  <meta name="description" content="MetaGest: buscador público de metadatos de películas y series en español. Descubre qué títulos están disponibles en cada plataforma GestPlay.">
+  <meta property="og:title" content="MetaGest — Buscador de películas y series">
+  <meta property="og:description" content="Descubre películas y series con sus fichas en español y mira en qué plataformas GestPlay están disponibles.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://meta.gestplay.pro/">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%236ee7b7'/%3E%3Cstop offset='0.5' stop-color='%2338bdf8'/%3E%3Cstop offset='1' stop-color='%23a78bfa'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='22' fill='%230b1220'/%3E%3Cpath d='M28 72V30l22 26 22-26v42' fill='none' stroke='url(%23g)' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" data-nav="home">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="gbrand" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6ee7b7"/><stop offset="0.5" stop-color="#38bdf8"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs><path d="M28 72V30l22 26 22-26v42" fill="none" stroke="url(#gbrand)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Meta<em>Gest</em></span>
+    </a>
+    <form id="searchForm" class="searchbox" role="search" autocomplete="off">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="searchInput" type="search" placeholder="Busca películas y series…" aria-label="Buscar por título" maxlength="60">
+      <div class="kindchips" role="group" aria-label="Filtrar por tipo">
+        <button type="button" data-kind="all" class="active">Todo</button>
+        <button type="button" data-kind="movie">Películas</button>
+        <button type="button" data-kind="series">Series</button>
+      </div>
+    </form>
+    <nav class="nav">
+      <a href="#" data-nav="home" class="active">Inicio</a>
+      <a href="#" data-nav="platforms">Plataformas</a>
+    </nav>
+  </header>
+
+  <main id="app">
+    <!-- VISTA INICIO -->
+    <section id="view-home">
+      <div id="hero" class="hero skeleton-hero" aria-live="polite"></div>
+      <div class="stats-strip" id="statsStrip"><span class="sk"></span><span class="sk"></span><span class="sk"></span></div>
+
+      <section class="row-section" data-bucket="random">
+        <div class="row-head"><h2>Al azar</h2><p>Un puñado de títulos elegidos al azar en cada visita</p></div>
+        <div class="cards" data-cards="random"></div>
+      </section>
+      <section class="row-section" data-bucket="rated">
+        <div class="row-head"><h2>Mejor valoradas</h2><p>La nota media más alta de MetaGest</p></div>
+        <div class="cards" data-cards="rated"></div>
+      </section>
+      <section class="row-section" data-bucket="voted">
+        <div class="row-head"><h2>Más votadas</h2><p>Las que más votos acumulan</p></div>
+        <div class="cards" data-cards="voted"></div>
+      </section>
+      <section class="row-section" data-bucket="recent">
+        <div class="row-head"><h2>Últimas incorporadas</h2><p>Fichas recién enriquecidas en MetaGest</p></div>
+        <div class="cards" data-cards="recent"></div>
+      </section>
+    </section>
+
+    <!-- VISTA BUSCADOR -->
+    <section id="view-search" hidden>
+      <div class="search-head">
+        <h2 id="searchTitle">Resultados</h2>
+        <p id="searchInfo" class="muted"></p>
+      </div>
+      <div class="cards grid" id="searchResults"></div>
+      <div class="loadmore"><button id="loadMoreBtn" hidden>Cargar más</button></div>
+    </section>
+
+    <!-- VISTA PLATAFORMAS -->
+    <section id="view-platforms" hidden>
+      <div class="search-head">
+        <h2>Plataformas</h2>
+        <p class="muted">Cada plataforma GestPlay publica su catálogo en MetaGest. Abre un título para ver dónde está disponible.</p>
+      </div>
+      <div id="platformsList" class="platforms"><div class="loading">Cargando plataformas…</div></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div>
+        <strong>MetaGest</strong> — buscador público de metadatos en español.
+        <span id="footerUpdated"></span>
+      </div>
+      <div class="tmdb-note">
+        Datos de metadatos por <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>, con identificadores de IMDb y TheTVDB traducidos vía TMDB.
+        This product uses the TMDB API but is not endorsed or certified by TMDB.
+      </div>
+    </div>
+  </footer>
+
+  <!-- MODAL FICHA -->
+  <div id="modal" class="modal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-label="Ficha del título">
+      <button class="modal-close" data-close aria-label="Cerrar">✕</button>
+      <div id="modalBody" class="modal-body"><div class="loading">Cargando ficha…</div></div>
+    </div>
+  </div>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>
