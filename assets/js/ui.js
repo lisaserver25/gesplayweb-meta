@@ -21,11 +21,12 @@ export function titleCard(r) {
     <article class="card" data-kind="${esc(r.kind)}" data-id="${esc(r.tmdb_id)}">
       <div class="poster">
         ${poster ? `<img loading="lazy" src="${esc(poster)}" alt="${esc(r.title)}">` : `<div class="noimg">🎬</div>`}
-        ${scoreRing(r.vote_average)}
-      </div>
-      <div class="card-body">
-        <div class="card-title">${esc(r.title)}</div>
-        <div class="card-sub">${esc(yearOf(r.year))}</div>
+        <div class="shade"></div>
+        ${scoreRing(r.vote_average, "on-poster")}
+        <div class="card-meta">
+          <div class="card-title">${esc(r.title)}</div>
+          <div class="card-sub">${esc(yearOf(r.year))}</div>
+        </div>
       </div>
     </article>`;
 }
@@ -34,12 +35,10 @@ export function personCard(p) {
   const img = IMG(p.profile_path ?? p.profile, "w185");
   return `
     <article class="card person-card" data-person="${esc(p.id)}">
-      <div class="poster pimg">
+      <div class="poster">
         ${img ? `<img loading="lazy" src="${esc(img)}" alt="${esc(p.name)}">` : `<div class="noimg">👤</div>`}
-      </div>
-      <div class="card-body">
-        <div class="card-title">${esc(p.name)}</div>
-        ${p.character ? `<div class="card-sub" style="color:var(--cyan)">${esc(p.character)}</div>` : ""}
+        <div class="shade"></div>
+        <div class="card-meta"><div class="card-title">${esc(p.name)}</div>${p.character ? `<div class="card-sub">${esc(p.character)}</div>` : ""}</div>
       </div>
     </article>`;
 }

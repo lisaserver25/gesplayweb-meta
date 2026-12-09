@@ -1,7 +1,7 @@
 // MetaGest — vista de ficha completa (página completa, sin modales)
-import { getTitle, getPayload, ensureTitle } from "../api.js?v=3";
-import { esc, IMG, yearOf, scoreRing, scoreOf } from "../ui.js?v=3";
-import { renderPersonStrip } from "./parts.js?v=3";
+import { getTitle, getPayload, ensureTitle } from "../api.js?v=4";
+import { esc, IMG, yearOf, scoreRing, scoreOf } from "../ui.js?v=4";
+import { renderPersonStrip } from "./parts.js?v=4";
 
 const KIND_ES = { movie: "Película", series: "Serie" };
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -94,8 +94,14 @@ function titleCardMini(r) {
   const poster = IMG(r.poster, "w342");
   return `
     <article class="card" data-kind="${esc(r.kind)}" data-id="${esc(r.id)}">
-      <div class="poster">${poster ? `<img loading="lazy" src="${esc(poster)}" alt="${esc(r.title)}">` : `<div class="noimg">🎬</div>`}</div>
-      <div class="card-body"><div class="card-title">${esc(r.title)}</div><div class="card-sub">${esc(yearOf(r.year))}</div></div>
+      <div class="poster">
+        ${poster ? `<img loading="lazy" src="${esc(poster)}" alt="${esc(r.title)}">` : `<div class="noimg">🎬</div>`}
+        <div class="shade"></div>
+        <div class="card-meta">
+          <div class="card-title">${esc(r.title)}</div>
+          <div class="card-sub">${esc(yearOf(r.year))}</div>
+        </div>
+      </div>
     </article>`;
 }
 

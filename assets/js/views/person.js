@@ -1,6 +1,6 @@
 // MetaGest — vista de persona (biografía + filmografía)
-import { getPerson, ensurePerson } from "../api.js?v=3";
-import { esc, IMG, titleCard, bindCards } from "../ui.js?v=3";
+import { getPerson, ensurePerson } from "../api.js?v=4";
+import { esc, IMG, titleCard, bindCards } from "../ui.js?v=4";
 
 const $ = (sel, root = document) => root.querySelector(sel);
 
@@ -49,8 +49,14 @@ function titleCardMini(c) {
   const poster = IMG(c.poster, "w185");
   return `
     <article class="card" data-kind="${esc(c.kind)}" data-id="${esc(c.id)}">
-      <div class="poster">${poster ? `<img loading="lazy" src="${esc(poster)}" alt="${esc(c.title)}">` : `<div class="noimg">🎬</div>`}</div>
-      <div class="card-body"><div class="card-title">${esc(c.title)}</div><div class="card-sub">${esc(c.year ? String(c.year) : "—")}</div></div>
+      <div class="poster">
+        ${poster ? `<img loading="lazy" src="${esc(poster)}" alt="${esc(c.title)}">` : `<div class="noimg">🎬</div>`}
+        <div class="shade"></div>
+        <div class="card-meta">
+          <div class="card-title">${esc(c.title)}</div>
+          <div class="card-sub">${esc(c.year ? String(c.year) : "—")}</div>
+        </div>
+      </div>
     </article>`;
 }
 

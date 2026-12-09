@@ -1,6 +1,6 @@
 // MetaGest — vista de búsqueda / catálogo
-import { rest, searchTitle } from "../api.js?v=3";
-import { esc, titleCard, bindCards } from "../ui.js?v=3";
+import { rest, searchTitle } from "../api.js?v=4";
+import { esc, titleCard, bindCards } from "../ui.js?v=4";
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
