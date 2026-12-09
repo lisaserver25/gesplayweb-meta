@@ -1,5 +1,5 @@
 // MetaGest — vista de inicio (billboard rotatorio + bento en vivo + filas)
-import { listTitle, estrenos, porGenero, porDecada, porKind, stats } from "../api.js?v=8";
+import { listTitle, estrenos, porGenero, porDecada, porKind, stats, ensureTitle } from "../api.js?v=8";
 import { esc, titleCard, bindCards, rowSection, backdropCard, rankCard, addRowArrows, IMG, yearOf, scoreRing } from "../ui.js?v=8";
 
 export async function renderHome(app, ctx) {
@@ -82,6 +82,7 @@ export async function renderHome(app, ctx) {
       ${Array.isArray(r.genres) && r.genres.length ? `<span class="dot"></span><span>${esc(r.genres.slice(0, 3).join(", "))}</span>` : ""}
       ${r.vote_count ? `<span class="dot"></span><span>${esc(Number(r.vote_count).toLocaleString("es-ES"))} votos</span>` : ""}`;
     $("#heroOverview").textContent = r.overview_es || "";
+    overviewEsDe(r).then((ov) => { if (actual === idx && ov) $("#heroOverview").textContent = ov; });
     $("#heroPoster").innerHTML = IMG(r.poster_path, "w342") ? `<img src="${esc(IMG(r.poster_path, "w342"))}" alt="${esc(r.title)}">` : "";
     $("#heroGo").onclick = () => ctx.goTitle(r.kind, r.tmdb_id);
     $("#heroTrailer").onclick = async () => {
@@ -177,8 +178,21 @@ export async function renderHome(app, ctx) {
   montaTrailerCol("railsSeries", "Series", (randSPool.length ? randSPool : ratedS).filter((r) => r.backdrop_path || r.poster_path));
 }
 
-function montaTrailerCol(colId, titulo, candidatos) {
-  const col = document.getElementById(colId);
+const ovHeroCache = new Map();
+async function overviewEsDe(r) {
+  const key = `${r.kind}:${r.tmdb_id}`;
+  if (ovHeroCache.has(key)) return ovHeroCache.get(key);
+  let ov = String(r.overview_es ?? "").trim();
+  try {
+    const j = await ensureTitle(r.kind, r.tmdb_id);
+    const cand = String(j?.payload?.overview ?? "").trim();
+    if (cand) ov = cand;
+  } catch {}
+  ovHeroCache.set(key, ov);
+  return ov;
+}
+
+function montaTrailerCol(colId, titulo, candidatos) {  const col = document.getElementById(colId);
   if (!col) return;
   col.insertAdjacentHTML("afterbegin", `
     <div class="col-header">
