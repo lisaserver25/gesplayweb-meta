@@ -1,6 +1,6 @@
 // MetaGest — vista de ficha completa (página completa, sin modales)
 import { getTitle, getPayload } from "../api.js";
-import { esc, IMG, yearOf, scoreRing } from "../ui.js";
+import { esc, IMG, yearOf, scoreRing, scoreOf } from "../ui.js";
 import { renderPersonStrip } from "./parts.js";
 
 const KIND_ES = { movie: "Película", series: "Serie" };
