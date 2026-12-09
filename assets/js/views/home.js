@@ -1,6 +1,6 @@
 // MetaGest — vista de inicio (billboard rotatorio + bento en vivo + filas)
-import { listTitle, estrenos, porGenero, porDecada, porKind, ensureTitle } from "../api.js?v=12";
-import { esc, titleCard, bindCards, rowSection, backdropCard, rankCard, addRowArrows, IMG, yearOf, scoreRing } from "../ui.js?v=12";
+import { listTitle, estrenos, porGenero, porDecada, porKind, ensureTitle } from "../api.js?v=13";
+import { esc, titleCard, bindCards, rowSection, backdropCard, rankCard, addRowArrows, IMG, yearOf, scoreRing } from "../ui.js?v=13";
 
 export async function renderHome(app, ctx) {
   app.innerHTML = `
@@ -25,9 +25,9 @@ export async function renderHome(app, ctx) {
       <div class="hero-dots" id="heroDots"></div>
     </div>
     <div class="mq-zone">
-      <div class="mq-head"><span class="kicker">Películas — estrenos y novedades</span></div>
+      <div class="mq-head"><img src="/assets/img/gestamark.svg" alt="" class="mq-mark"><span class="kicker">Películas — estrenos y novedades</span></div>
       <div class="mq" id="mqP"><div class="mq-track" id="mqTrackP"></div></div>
-      <div class="mq-head"><span class="kicker">Series — lo último del catálogo</span></div>
+      <div class="mq-head"><img src="/assets/img/gestamark.svg" alt="" class="mq-mark"><span class="kicker">Series — lo último del catálogo</span></div>
       <div class="mq mq-rev" id="mqS"><div class="mq-track" id="mqTrackS"></div></div>
     </div>
     <div class="home-dos-col" id="dosCol">

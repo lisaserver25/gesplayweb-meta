@@ -1,7 +1,7 @@
 // MetaGest — vista de ficha completa (página completa, sin modales)
-import { getTitle, getPayload, ensureTitle } from "../api.js?v=12";
-import { esc, IMG, yearOf, scoreRing, scoreOf, bindCards } from "../ui.js?v=12";
-import { renderPersonStrip } from "./parts.js?v=12";
+import { getTitle, getPayload, ensureTitle } from "../api.js?v=13";
+import { esc, IMG, yearOf, scoreRing, scoreOf, bindCards } from "../ui.js?v=13";
+import { renderPersonStrip } from "./parts.js?v=13";
 
 const KIND_ES = { movie: "Película", series: "Serie" };
 const $ = (sel, root = document) => root.querySelector(sel);
