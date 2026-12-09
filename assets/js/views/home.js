@@ -122,6 +122,14 @@ export async function renderHome(app, ctx) {
   } else {
     $("#stActualizado").textContent = "Estadísticas no disponibles en este momento.";
   }
+  const destacado = ratedM[0] ?? ratedS[0] ?? null;
+  if (destacado) {
+    $("#bentoDestacado").innerHTML = `
+      <span class="kicker">Destacado en GestMeta</span>
+      ${backdropCard(destacado)}
+      <p class="bento-pie">${esc(destacado.title ?? "")} · ${esc(destacado.year ? String(destacado.year) : "")}</p>`;
+    bindCards($("#bentoDestacado"), ctx.goTitle, ctx.goPerson);
+  }
   const estreno0 = (estrenosPelis ?? [])[0];
   if (estreno0) {
     $("#bentoEstreno").innerHTML = `
@@ -142,9 +150,17 @@ export async function renderHome(app, ctx) {
   // ---- filas ----
   const colPelis = [
     { t: "Top 10 películas", sub: "La elite según las notas", html: ratedM.slice(0, 10).map((r, i) => rankCard(r, i + 1)).join("") },
-    { t: "Mejor valoradas", sub: "", html: votedM.slice(0, 18).map(titleCard).join("") },
+    { t: "Estrenos en cines", sub: "Lo último que ha llegado a las salas", html: (estrenosPelis ?? []).map(backdropCard).join("") },
+    { t: "Mejor valoradas", sub: "Las notas más altas del catálogo", html: ratedM.slice(10, 28).map(titleCard).join("") },
     { t: "Acción y aventura", sub: "Adrenalina de principio a fin", html: (accionM ?? []).map(titleCard).join("") },
     { t: "Para descubrir", sub: "Una selección aleatoria en cada visita", html: shuffle(randMPool).slice(0, 18).map(titleCard).join("") },
+  ];
+  const colSeries = [
+    { t: "Top 10 series", sub: "Las más valoradas del catálogo", html: ratedS.slice(0, 10).map((r, i) => rankCard(r, i + 1)).join("") },
+    { t: "Series del catálogo", sub: "Maratones garantizados", html: (seriesTop ?? []).map(titleCard).join("") },
+    { t: "Ciencia ficción", sub: "Futuros cercanos y mundos otros", html: (scifiS ?? []).slice(1).map(titleCard).join("") },
+    { t: "Últimas incorporadas", sub: "Recién llegadas a GestMeta", html: (recentS ?? []).map(titleCard).join("") },
+    { t: "Para descubrir", sub: "Una selección aleatoria en cada visita", html: shuffle(randSPool).slice(0, 18).map(titleCard).join("") },
   ];
   const colSeries = [
     { t: "Top 10 series", sub: "Las más valoradas del catálogo", html: ratedS.slice(0, 10).map((r, i) => rankCard(r, i + 1)).join("") },
