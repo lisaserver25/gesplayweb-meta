@@ -1,0 +1,71 @@
+// MetaGest — vista de búsqueda / catálogo
+import { rest, searchTitle } from "../api.js";
+import { esc, titleCard, bindCards } from "../ui.js";
+
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+export function renderSearch(app, ctx, { q = "", kind = "", page = 0, label = "" }) {
+  const isCatalog = !q || q === "*";
+  app.innerHTML = `
+    <div class="page-head"><h1>${esc(label || (isCatalog ? "Catálogo" : `Resultados para «${esc(q)}»`))}</h1></div>
+    <div class="search-meta">
+      <div class="chips" id="kindChips">
+        <button data-k="" ${kind === "" ? 'class="active"' : ""}>Todo</button>
+        <button data-k="movie" ${kind === "movie" ? 'class="active"' : ""}>Películas</button>
+        <button data-k="series" ${kind === "series" ? 'class="active"' : ""}>Series</button>
+      </div>
+      <span class="muted" id="searchInfo" style="font-size:12.5px"></span>
+    </div>
+    <div class="cards grid" id="searchResults"><div class="loading">Cargando…</div></div>
+    <div class="loadmore"><button id="loadMore" hidden>Cargar más</button></div>`;
+
+  const state = { q, kind, page, loading: false, hasMore: false };
+  const holder = $("#searchResults");
+  const info = $("#searchInfo");
+  const moreBtn = $("#loadMore");
+
+  async function fetchRows() {
+    if (isCatalog) {
+      const p = {
+        select: "*",
+        order: "vote_count.desc.nullslast,vote_average.desc.nullslast",
+        limit: "24", offset: String(state.page * 24),
+      };
+      if (state.kind) p.kind = `eq.${state.kind}`;
+      return rest("metagest_public", p);
+    }
+    return searchTitle(state.q, state.kind || null, state.page, 24);
+  }
+
+  async function load(reset) {
+    if (state.loading) return;
+    state.loading = true;
+    moreBtn.hidden = true;
+    if (reset) holder.innerHTML = `<div class="loading">Cargando…</div>`;
+    try {
+      const rows = await fetchRows();
+      if (reset) {
+        holder.innerHTML = rows.length ? "" : `<div class="loading">${isCatalog ? "El catálogo está vacío." : `Sin resultados para «${esc(q)}».`}</div>`;
+      }
+      holder.insertAdjacentHTML("beforeend", rows.map(titleCard).join(""));
+      bindCards(holder, ctx.goTitle, ctx.goPerson);
+      state.hasMore = rows.length >= 24;
+      moreBtn.hidden = !state.hasMore;
+      info.textContent = `Página ${state.page + 1}`;
+    } catch (e) {
+      if (reset) holder.innerHTML = `<div class="loading">Error: ${esc(e.message)}</div>`;
+    } finally { state.loading = false; }
+  }
+
+  $$("#kindChips button").forEach((b) => b.addEventListener("click", () => {
+    $$("#kindChips button").forEach((x) => x.classList.remove("active"));
+    b.classList.add("active");
+    state.kind = b.dataset.k;
+    state.page = 0;
+    load(true);
+  }));
+  moreBtn.addEventListener("click", () => { state.page += 1; load(false); });
+
+  load(page === 0);
+}
