@@ -17,6 +17,17 @@ export function listTitle({ order = "vote_count.desc.nullslast,vote_average.desc
   return rest("metagest_public", p);
 }
 
+export function estrenos(limit = 18) {
+  const p = {
+    select: "kind, tmdb_id, title, year, poster_path, backdrop_path, vote_average, vote_count, fecha_estreno_es",
+    order: "fecha_estreno_es.desc.nullslast",
+    limit: String(limit),
+    fecha_estreno_es: "not.is.null",
+    "vote_count": "gte.5",
+  };
+  return rest("metagest_public", p);
+}
+
 export function searchTitle(q, kind, page = 0, limit = 24) {
   const p = {
     select: "*",

@@ -63,22 +63,24 @@ export async function renderDetail(app, ctx, kind, id) {
             <div class="pimg">${IMG(c.profile, "w185") ? `<img loading="lazy" src="${esc(IMG(c.profile, "w185"))}" alt="${esc(c.name)}">` : `<div class="noimg">👤</div>`}</div>
             <div class="pbody"><div class="pname">${esc(c.name)}</div><div class="pchar">${esc(c.character ?? "")}</div></div>
           </div>`).join("")}</div>` : ""}
-        ${p.trailer ? `<h3>Tráiler</h3><div class="trailer-box"><iframe src="https://www.youtube.com/embed/${esc(p.trailer)}" title="Tráiler" allowfullscreen loading="lazy"></iframe></div>` : ""}
+        ${(p.recommendations ?? []).length ? `<h3>Recomendaciones</h3><div class="cards scroll" id="recs">${p.recommendations.map((r) => titleCardMini(r)).join("")}</div>` : ""}
         ${(p.seasons ?? []).length ? `<h3>Temporadas</h3><div class="seasons-grid">${p.seasons.map((s) => `
           <div class="season-card">
             <div class="sp">${IMG(s.poster, "w185") ? `<img loading="lazy" src="${esc(IMG(s.poster, "w185"))}" alt="T${esc(s.n)}">` : `<div class="noimg">📺</div>`}</div>
             <div class="sbody"><div class="sname">${esc(s.name ?? `Temporada ${s.n}`)}</div><div class="sinfo">${s.episodes ?? "?"} episodios${s.year ? ` · ${esc(String(s.year))}` : ""}</div></div>
           </div>`).join("")}</div>` : ""}
-        ${(p.recommendations ?? []).length ? `<h3>Recomendaciones</h3><div class="cards scroll" id="recs">${p.recommendations.map((r) => titleCardMini(r)).join("")}</div>` : ""}
       </div>
-      <aside class="facts">
-        <div class="fact"><h4>Título original</h4><div>${esc(p.original_title || b.title)}</div></div>
-        ${p.status ? `<div class="fact"><h4>Estado</h4><div>${esc(statusEs(p.status))}</div></div>` : ""}
-        ${Array.isArray(b.genres) && b.genres.length ? `<div class="fact"><h4>Géneros</h4><div>${esc(b.genres.join(", "))}</div></div>` : ""}
-        ${Array.isArray(p.countries_names) && p.countries_names.length ? `<div class="fact"><h4>País</h4><div>${esc(p.countries_names.join(", "))}</div></div>` : ""}
-        ${b.fecha_estreno_es ? `<div class="fact"><h4>Estreno en España</h4><div>${esc(fmtFecha(b.fecha_estreno_es))}</div></div>` : ""}
-        ${b.collection_name ? `<div class="fact"><h4>Colección</h4><div>${esc(b.collection_name)}</div></div>` : ""}
-        <div class="fact"><h4>Fuente</h4><div>MetaGest · <a href="https://www.themoviedb.org/${kind === "movie" ? "movie/" : "tv/"}${esc(id)}" target="_blank" rel="noopener">TMDB</a></div></div>
+      <aside class="detail-side">
+        <div class="facts">
+          <div class="fact"><h4>Título original</h4><div>${esc(p.original_title || b.title)}</div></div>
+          ${p.status ? `<div class="fact"><h4>Estado</h4><div>${esc(statusEs(p.status))}</div></div>` : ""}
+          ${Array.isArray(b.genres) && b.genres.length ? `<div class="fact"><h4>Géneros</h4><div>${esc(b.genres.join(", "))}</div></div>` : ""}
+          ${Array.isArray(p.countries_names) && p.countries_names.length ? `<div class="fact"><h4>País</h4><div>${esc(p.countries_names.join(", "))}</div></div>` : ""}
+          ${b.fecha_estreno_es ? `<div class="fact"><h4>Estreno en España</h4><div>${esc(fmtFecha(b.fecha_estreno_es))}</div></div>` : ""}
+          ${b.collection_name ? `<div class="fact"><h4>Colección</h4><div>${esc(b.collection_name)}</div></div>` : ""}
+          <div class="fact"><h4>Fuente</h4><div>MetaGest · <a href="https://www.themoviedb.org/${kind === "movie" ? "movie/" : "tv/"}${esc(id)}" target="_blank" rel="noopener">TMDB</a></div></div>
+        </div>
+        ${p.trailer ? `<div class="side-trailer"><h4>Tráiler</h4><div class="trailer-box"><iframe src="https://www.youtube.com/embed/${esc(p.trailer)}" title="Tráiler" allowfullscreen loading="lazy"></iframe></div></div>` : ""}
       </aside>
     </section>`;
 

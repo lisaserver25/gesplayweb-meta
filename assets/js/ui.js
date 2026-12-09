@@ -59,3 +59,50 @@ export function rowSection(title, sub, cardsHtml, scroll = true) {
       <div class="cards ${scroll ? "scroll" : ""}">${cardsHtml}</div>
     </section>`;
 }
+
+/** Tarjeta panorámica (backdrop) para estrenos. */
+export function backdropCard(r) {
+  const bg = IMG(r.backdrop_path, "w780") || IMG(r.poster_path, "w342");
+  const fecha = r.fecha_estreno_es ? String(r.fecha_estreno_es).split("-").reverse().join("/") : (r.year ? String(r.year) : "");
+  return `
+    <article class="card bcard" data-kind="${esc(r.kind)}" data-id="${esc(r.tmdb_id)}">
+      <div class="poster bimg">
+        ${bg ? `<img loading="lazy" src="${esc(bg)}" alt="${esc(r.title)}">` : `<div class="noimg">🎬</div>`}
+        <div class="shade"></div>
+        ${fecha ? `<span class="bdate">${esc(fecha)}</span>` : ""}
+        <div class="card-meta"><div class="card-title">${esc(r.title)}</div></div>
+      </div>
+    </article>`;
+}
+
+/** Tarjeta de ranking con número gigante estilo TOP 10. */
+export function rankCard(r, n) {
+  const poster = IMG(r.poster_path, "w342");
+  return `
+    <article class="card rank" data-kind="${esc(r.kind)}" data-id="${esc(r.tmdb_id)}">
+      <span class="rank-num">${n}</span>
+      <div class="poster">
+        ${poster ? `<img loading="lazy" src="${esc(poster)}" alt="${esc(r.title)}">` : `<div class="noimg">🎬</div>`}
+        <div class="shade"></div>
+        <div class="card-meta"><div class="card-title">${esc(r.title)}</div><div class="card-sub">${esc(yearOf(r.year))}</div></div>
+      </div>
+    </article>`;
+}
+
+/** Añade flechas de navegación a una fila con scroll horizontal. */
+export function addRowArrows(section) {
+  const holder = section.querySelector(".cards.scroll");
+  if (!holder || section.dataset.arrows) return;
+  section.dataset.arrows = "1";
+  const mk = (dir) => {
+    const b = document.createElement("button");
+    b.className = "row-arrow " + dir;
+    b.setAttribute("aria-label", dir === "prev" ? "Anterior" : "Siguiente");
+    b.innerHTML = dir === "prev"
+      ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>`
+      : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>`;
+    b.addEventListener("click", () => holder.scrollBy({ left: dir === "prev" ? -holder.clientWidth * 0.85 : holder.clientWidth * 0.85, behavior: "smooth" }));
+    section.appendChild(b);
+  };
+  mk("prev"); mk("next");
+}

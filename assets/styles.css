@@ -932,3 +932,127 @@ h3[style]::before {
   * { animation: none !important; transition: none !important; }
   html { scroll-behavior: auto; }
 }
+
+/* ============================================================
+   V3 — componentes nuevos + ajustes cinematográficos
+   ============================================================ */
+
+.kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--brand1);
+  margin-bottom: 14px;
+}
+.kicker::before { content: "●"; color: var(--brand2); font-size: 8px; animation: pulse 1.6s infinite; }
+
+.hero { min-height: 74vh; }
+.hero-inner { padding: 40px clamp(14px, 3vw, 32px) 64px; justify-content: space-between; gap: 48px; }
+.hero-poster {
+  width: 300px;
+  transform: perspective(900px) rotateY(-7deg) rotateX(1.5deg);
+  animation: posterIn 1s var(--ease) 0.15s both;
+}
+@keyframes posterIn { from { opacity: 0; transform: perspective(900px) rotateY(-16deg) translateY(30px); } to { opacity: 1; transform: perspective(900px) rotateY(-7deg) rotateX(1.5deg); } }
+.hero-info h1 { font-size: clamp(38px, 5.4vw, 66px); letter-spacing: -0.035em; margin-bottom: 16px; }
+.hero-info h1 .muted { font-weight: 600; opacity: 0.55; }
+.hero-meta { margin-bottom: 18px; }
+.hero-meta .score { position: static; width: 50px; height: 50px; font-size: 15px; }
+.hero-overview { font-size: 16px; margin-bottom: 26px; max-width: 600px; }
+.hero-actions { gap: 14px; }
+
+.btn-ghost {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(8px);
+}
+.btn-ghost:hover { transform: translateY(-2px); background: rgba(255, 255, 255, 0.14); }
+
+/* tarjetas panorámicas de estrenos */
+.bcard { aspect-ratio: 16 / 9; }
+.bcard .bimg { position: absolute; inset: 0; background: var(--surface-2); }
+.bcard .bimg img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s var(--ease); }
+.bcard:hover .bimg img { transform: scale(1.07); }
+.bcard .shade { background: linear-gradient(to top, rgba(3, 6, 12, 0.95) 0%, rgba(3, 6, 12, 0.35) 55%, transparent 80%); }
+.bdate {
+  position: absolute;
+  top: 10px; left: 10px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #0a1220;
+  background: var(--brand1);
+  border-radius: 6px;
+  padding: 3px 9px;
+  z-index: 2;
+}
+
+/* TOP 10 con números gigantes */
+.cards.scroll > .card.rank { flex-basis: 210px; }
+.card.rank .rank-num {
+  position: absolute;
+  left: -26px; bottom: -14px;
+  z-index: 3;
+  font-family: var(--font-display);
+  font-size: 132px;
+  font-weight: 800;
+  line-height: 0.8;
+  color: transparent;
+  -webkit-text-stroke: 2.5px rgba(255, 255, 255, 0.38);
+  pointer-events: none;
+  letter-spacing: -0.06em;
+}
+.card.rank .shade { background: linear-gradient(to top, rgba(3, 6, 12, 0.9) 0%, transparent 52%); }
+.card.rank .card-meta { padding-bottom: 16px; }
+
+/* flechas de fila */
+.row-section { position: relative; }
+.row-arrow {
+  position: absolute;
+  top: 42%;
+  z-index: 6;
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(6, 11, 20, 0.72);
+  backdrop-filter: blur(6px);
+  color: var(--text);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.25s, background 0.2s, transform 0.15s;
+}
+.row-arrow svg { width: 20px; height: 20px; }
+.row-section:hover .row-arrow { opacity: 1; }
+.row-arrow:hover { background: rgba(1, 180, 228, 0.85); border-color: transparent; transform: scale(1.08); }
+.row-arrow.prev { left: 8px; }
+.row-arrow.next { right: 8px; }
+@media (hover: none) { .row-arrow { display: none; } }
+
+/* tráiler lateral en la ficha */
+.detail-side { display: grid; gap: 24px; position: sticky; top: 84px; }
+.side-trailer h4 {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--faint);
+  margin-bottom: 10px;
+}
+
+/* ============ responsive v3 ============ */
+@media (max-width: 860px) {
+  .hero { min-height: 470px; }
+  .hero-inner { flex-direction: column; align-items: flex-start; gap: 22px; padding-bottom: 42px; }
+  .hero-poster { width: 178px; transform: none; animation-name: fadeUp; }
+}
