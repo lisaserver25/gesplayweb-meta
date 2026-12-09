@@ -6,6 +6,7 @@ export async function renderHome(app, ctx) {
   app.innerHTML = `
     <div id="hero" class="hero">
       <div class="hero-bg" data-cap="a"></div>
+      <div class="hero-bg" data-cap="b"></div>
       <div class="hero-fade"></div>
       <div class="hero-inner">
         <div class="hero-info">
