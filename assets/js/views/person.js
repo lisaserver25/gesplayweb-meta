@@ -7,10 +7,10 @@ const $ = (sel, root = document) => root.querySelector(sel);
 export async function renderPerson(app, ctx, id) {
   app.innerHTML = `<div class="loading" style="padding:60px">Cargando persona…</div>`;
   let rows = await getPerson(id);
-  if (!rows?.[0]) {
-    // No está en GestMeta: descarga bajo demanda desde TMDB (queda cacheada) y se muestra.
-    try { const j = await ensurePerson(id); rows = j?.persona ? [j.persona] : []; } catch { rows = []; }
-  }
+  try {
+    const j = await ensurePerson(id);
+    if (j?.persona) rows = [j.persona];
+  } catch { /* caché local */ }
   const p = rows?.[0];
   if (!p) { app.innerHTML = `<div class="loading">Persona no encontrada.</div>`; return; }
 

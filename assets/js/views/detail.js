@@ -8,16 +8,18 @@ const $ = (sel, root = document) => root.querySelector(sel);
 
 export async function renderDetail(app, ctx, kind, id) {
   app.innerHTML = `<div class="loading" style="padding:60px">Cargando ficha…</div>`;
-  let [base, payloadRes] = await Promise.all([
-    getTitle(kind, id),
-    getPayload(kind, id).catch(() => []),
-  ]);
+  let base = null, payloadRes = null;
+  try {
+    // ensureTitle: sirve de caché, RE-ENRIQUECE payloads viejos desde TMDB
+    // es-ES y cachea los títulos que aún no están en GestMeta.
+    const j = await ensureTitle(kind, id);
+    if (j?.base) { base = [j.base]; payloadRes = [{ payload: j.payload }]; }
+  } catch { /* sin conexión con TMDB: caché local */ }
   if (!base?.[0]) {
-    // No está en GestMeta: descarga bajo demanda desde TMDB (queda cacheada) y se muestra.
-    try {
-      const j = await ensureTitle(kind, id);
-      if (j?.base) { base = [j.base]; payloadRes = [{ payload: j.payload }]; }
-    } catch { /* sin conexión con TMDB */ }
+    [base, payloadRes] = await Promise.all([
+      getTitle(kind, id),
+      getPayload(kind, id).catch(() => []),
+    ]);
   }
   const b = base?.[0];
   if (!b) { app.innerHTML = `<div class="loading">Ficha no encontrada.</div>`; return; }
@@ -67,7 +69,7 @@ export async function renderDetail(app, ctx, kind, id) {
             <div class="sp">${IMG(s.poster, "w185") ? `<img loading="lazy" src="${esc(IMG(s.poster, "w185"))}" alt="T${esc(s.n)}">` : `<div class="noimg">📺</div>`}</div>
             <div class="sbody"><div class="sname">${esc(s.name ?? `Temporada ${s.n}`)}</div><div class="sinfo">${s.episodes ?? "?"} episodios${s.year ? ` · ${esc(String(s.year))}` : ""}</div></div>
           </div>`).join("")}</div>` : ""}
-        ${(p.recommendations ?? []).length ? `<h3>Recomendaciones</h3><div class="cards grid" id="recs">${p.recommendations.map((r) => titleCardMini(r)).join("")}</div>` : ""}
+        ${(p.recommendations ?? []).length ? `<h3>Recomendaciones</h3><div class="cards scroll" id="recs">${p.recommendations.map((r) => titleCardMini(r)).join("")}</div>` : ""}
       </div>
       <aside class="facts">
         <div class="fact"><h4>Título original</h4><div>${esc(p.original_title || b.title)}</div></div>
