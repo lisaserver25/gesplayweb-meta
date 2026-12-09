@@ -1,8 +1,8 @@
 // MetaGest — router + arranque
-import { renderHome } from "./views/home.js?v=9";
-import { renderSearch } from "./views/search.js?v=9";
-import { renderDetail } from "./views/detail.js?v=9";
-import { renderPerson } from "./views/person.js?v=9";
+import { renderHome } from "./views/home.js?v=10";
+import { renderSearch } from "./views/search.js?v=10";
+import { renderDetail } from "./views/detail.js?v=10";
+import { renderPerson } from "./views/person.js?v=10";
 
 const app = document.getElementById("app");
 const ctx = {

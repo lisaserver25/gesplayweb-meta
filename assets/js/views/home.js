@@ -1,6 +1,6 @@
 // MetaGest — vista de inicio (billboard rotatorio + bento en vivo + filas)
-import { listTitle, estrenos, porGenero, porDecada, porKind, stats, ensureTitle } from "../api.js?v=9";
-import { esc, titleCard, bindCards, rowSection, backdropCard, rankCard, addRowArrows, IMG, yearOf, scoreRing } from "../ui.js?v=9";
+import { listTitle, estrenos, porGenero, porDecada, porKind, stats, ensureTitle } from "../api.js?v=10";
+import { esc, titleCard, bindCards, rowSection, backdropCard, rankCard, addRowArrows, IMG, yearOf, scoreRing } from "../ui.js?v=10";
 
 export async function renderHome(app, ctx) {
   app.innerHTML = `

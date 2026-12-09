@@ -1,6 +1,6 @@
 // MetaGest — vista de búsqueda / catálogo
-import { rest, searchTitle } from "../api.js?v=9";
-import { esc, titleCard, bindCards } from "../ui.js?v=9";
+import { rest, searchTitle } from "../api.js?v=10";
+import { esc, titleCard, bindCards } from "../ui.js?v=10";
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
@@ -31,6 +31,7 @@ export function renderSearch(app, ctx, { q = "", kind = "", page = 0, label = ""
         select: "*",
         order: "vote_count.desc.nullslast,vote_average.desc.nullslast",
         limit: "24", offset: String(state.page * 24),
+        vote_count: "gt.0",
       };
       if (state.kind) p.kind = `eq.${state.kind}`;
       return rest("metagest_public", p);
