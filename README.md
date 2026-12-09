@@ -54,3 +54,15 @@ ingesta de bibliotecas (`metagest-api` lee `in_use=true`) y backfill de
 Datos de metadatos por [TMDB](https://www.themoviedb.org/); identificadores de
 IMDb y TheTVDB traducidos vía TMDB. This product uses the TMDB API but is not
 endorsed or certified by TMDB.
+
+## Publicar cambios (web estática)
+
+Desde la raíz del repo:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File deploy\publicar.ps1
+```
+
+Sube `index.html`, `assets` y `robots.txt` a producción (meta.gestplay.pro),
+aplica permisos y verifica que responde con el título correcto. Requiere
+`deploy\.deploy.local.json` (gitignored) con el acceso SSH del servidor.
