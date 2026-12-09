@@ -17,7 +17,7 @@ export function listTitle({ order = "vote_count.desc.nullslast,vote_average.desc
   return rest("metagest_public", p);
 }
 
-export function restQs(pathWithQuery) {
+export async function restQs(pathWithQuery) {
   const res = await fetch(`${SUPABASE_URL}/rest/v1/${pathWithQuery}`, { headers: HEADERS });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return res.json();
