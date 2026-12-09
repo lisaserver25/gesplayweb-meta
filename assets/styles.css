@@ -1144,3 +1144,55 @@ h3[style]::before {
 }
 
 @media (max-width: 1240px) { .home-dos-col { grid-template-columns: 1fr; gap: 20px; } .col-mitad .cards.scroll > .card { flex-basis: 172px; } }
+
+/* ============================================================
+   V5b — layout ficha (trailer lateral + reparto/recos ancho completo)
+   ============================================================ */
+
+.detail-body { grid-template-columns: minmax(0, 1fr) 430px; }
+
+.side-trailer .trailer-box {
+  aspect-ratio: 16 / 9;
+  border-radius: 16px;
+  box-shadow: 0 18px 44px rgba(0, 2, 8, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+
+/* reparto y recomendaciones a ancho completo bajo el grid */
+h3.reparto-full, .cast-strip, #recs {
+  max-width: var(--max);
+  margin-left: auto;
+  margin-right: auto;
+}
+.cast-strip { padding-left: clamp(14px, 3vw, 32px); padding-right: clamp(14px, 3vw, 32px); }
+
+/* estrenos panorámicos: tamaño correcto en scroll */
+.cards.scroll > .card.bcard { flex: 0 0 330px; aspect-ratio: 16 / 9; }
+.col-mitad .cards.scroll > .card.bcard { flex: 0 0 300px; }
+
+/* errores visibles con reintento */
+
+/* secciones a ancho completo fuera del grid (reparto, recos, temporadas) */
+#app > h3 {
+  font-size: 21px;
+  font-weight: 800;
+  margin: 34px auto 16px;
+  max-width: var(--max);
+  padding: 0 clamp(14px, 3vw, 32px);
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+#app > h3::before {
+  content: "";
+  width: 5px; height: 22px;
+  border-radius: 4px;
+  background: var(--grad);
+  box-shadow: 0 0 14px rgba(1, 180, 228, 0.4);
+  flex: 0 0 auto;
+}
+#recs { padding-left: clamp(14px, 3vw, 32px); padding-right: clamp(14px, 3vw, 32px); }
+.seasons-grid {
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 0 clamp(14px, 3vw, 32px) 20px;
+}

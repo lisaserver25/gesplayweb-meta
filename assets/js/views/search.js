@@ -55,6 +55,10 @@ export function renderSearch(app, ctx, { q = "", kind = "", page = 0, label = ""
       info.textContent = `Página ${state.page + 1}`;
     } catch (e) {
       if (reset) holder.innerHTML = `<div class="loading">Error: ${esc(e.message)}</div>`;
+      else {
+        holder.innerHTML = `<div class="loading">Error al cargar: ${esc(e.message)} — pulsa «Cargar más» para reintentar.</div>`;
+        state.hasMore = true;
+      }
     } finally { state.loading = false; }
   }
 
