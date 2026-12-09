@@ -17,6 +17,24 @@ export function listTitle({ order = "vote_count.desc.nullslast,vote_average.desc
   return rest("metagest_public", p);
 }
 
+export function restQs(pathWithQuery) {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${pathWithQuery}`, { headers: HEADERS });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+}
+
+export function porGenero(genero, limit = 18) {
+  return restQs(`metagest_public?select=kind,tmdb_id,title,year,poster_path,vote_average,vote_count&genres=cs.{${encodeURIComponent(genero)}}&order=vote_count.desc.nullslast&limit=${limit}`);
+}
+
+export function porDecada(desde, hasta, limit = 18) {
+  return restQs(`metagest_public?select=kind,tmdb_id,title,year,poster_path,vote_average,vote_count&year=gte.${desde}&year=lte.${hasta}&order=vote_count.desc.nullslast&limit=${limit}`);
+}
+
+export function porKind(kind, limit = 18) {
+  return restQs(`metagest_public?select=kind,tmdb_id,title,year,poster_path,vote_average,vote_count&kind=eq.${kind}&order=vote_count.desc.nullslast&limit=${limit}`);
+}
+
 export function estrenos(limit = 18) {
   const p = {
     select: "kind, tmdb_id, title, year, poster_path, backdrop_path, vote_average, vote_count, fecha_estreno_es",

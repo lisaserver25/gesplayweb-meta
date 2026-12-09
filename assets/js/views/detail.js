@@ -1,7 +1,7 @@
 // MetaGest — vista de ficha completa (página completa, sin modales)
-import { getTitle, getPayload, ensureTitle } from "../api.js?v=4";
-import { esc, IMG, yearOf, scoreRing, scoreOf } from "../ui.js?v=4";
-import { renderPersonStrip } from "./parts.js?v=4";
+import { getTitle, getPayload, ensureTitle } from "../api.js?v=5";
+import { esc, IMG, yearOf, scoreRing, scoreOf } from "../ui.js?v=5";
+import { renderPersonStrip } from "./parts.js?v=5";
 
 const KIND_ES = { movie: "Película", series: "Serie" };
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -71,6 +71,7 @@ export async function renderDetail(app, ctx, kind, id) {
           </div>`).join("")}</div>` : ""}
       </div>
       <aside class="detail-side">
+        ${p.trailer ? `<div class="side-trailer"><h4>Tráiler</h4><div class="trailer-box"><iframe src="https://www.youtube.com/embed/${esc(p.trailer)}" title="Tráiler" allowfullscreen loading="lazy"></iframe></div></div>` : ""}
         <div class="facts">
           <div class="fact"><h4>Título original</h4><div>${esc(p.original_title || b.title)}</div></div>
           ${p.status ? `<div class="fact"><h4>Estado</h4><div>${esc(statusEs(p.status))}</div></div>` : ""}
@@ -80,7 +81,6 @@ export async function renderDetail(app, ctx, kind, id) {
           ${b.collection_name ? `<div class="fact"><h4>Colección</h4><div>${esc(b.collection_name)}</div></div>` : ""}
           <div class="fact"><h4>Fuente</h4><div>MetaGest · <a href="https://www.themoviedb.org/${kind === "movie" ? "movie/" : "tv/"}${esc(id)}" target="_blank" rel="noopener">TMDB</a></div></div>
         </div>
-        ${p.trailer ? `<div class="side-trailer"><h4>Tráiler</h4><div class="trailer-box"><iframe src="https://www.youtube.com/embed/${esc(p.trailer)}" title="Tráiler" allowfullscreen loading="lazy"></iframe></div></div>` : ""}
       </aside>
     </section>`;
 
