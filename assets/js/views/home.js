@@ -1,6 +1,6 @@
 // MetaGest — vista de inicio (billboard rotatorio + bento en vivo + filas)
-import { listTitle, estrenos, porGenero, porDecada, porKind, stats } from "../api.js?v=7";
-import { esc, titleCard, bindCards, rowSection, backdropCard, rankCard, addRowArrows, IMG, yearOf, scoreRing } from "../ui.js?v=7";
+import { listTitle, estrenos, porGenero, porDecada, porKind, stats } from "../api.js?v=8";
+import { esc, titleCard, bindCards, rowSection, backdropCard, rankCard, addRowArrows, IMG, yearOf, scoreRing } from "../ui.js?v=8";
 
 export async function renderHome(app, ctx) {
   app.innerHTML = `
@@ -38,7 +38,10 @@ export async function renderHome(app, ctx) {
       <div class="bento-item b-scifi" id="bentoScifi"></div>
       <div class="bento-item b-estreno" id="bentoEstreno"></div>
     </div>
-    <div id="home-rows"></div>`;
+    <div class="home-dos-col" id="dosCol">
+      <div class="col-mitad" id="railsPelis"></div>
+      <div class="col-mitad" id="railsSeries"></div>
+    </div>`;
 
   // ---- datos en paralelo ----
   const [ratedTodas, estrenosPelis, votedM, accionM, randM, recentM, seriesTop, scifiS, recentS, randS, st] = await Promise.all([
@@ -168,6 +171,42 @@ export async function renderHome(app, ctx) {
     bindCards(sec, ctx.goTitle, ctx.goPerson);
     addRowArrows(sec);
   });
+
+  // ---- cabeceras con tráiler aleatorio (no bloquea el render de las filas) ----
+  montaTrailerCol("railsPelis", "Películas", (randMPool.length ? randMPool : ratedM).filter((r) => r.backdrop_path || r.poster_path));
+  montaTrailerCol("railsSeries", "Series", (randSPool.length ? randSPool : ratedS).filter((r) => r.backdrop_path || r.poster_path));
+}
+
+function montaTrailerCol(colId, titulo, candidatos) {
+  const col = document.getElementById(colId);
+  if (!col) return;
+  col.insertAdjacentHTML("afterbegin", `
+    <div class="col-header">
+      <div class="col-titulo">${esc(titulo)}</div>
+      <div id="${colId}-trailer"><span class="muted">Buscando tráiler…</span></div>
+    </div>`);
+  (async () => {
+    const slot = document.getElementById(colId + "-trailer");
+    for (let i = 0; i < 6; i++) {
+      const r = candidatos[Math.floor(Math.random() * candidatos.length)];
+      if (!r) break;
+      try {
+        const res = await fetch(`https://yryfhofkzlqrsscjjxlp.supabase.co/functions/v1/metagest-api/trailer/${r.kind === "series" ? "series" : "movie"}/${r.tmdb_id}`);
+        if (res.ok) {
+          const j = await res.json();
+          if (j?.key) {
+            if (!slot) return;
+            slot.innerHTML = `
+              <div class="trailer-embed"><iframe src="https://www.youtube-nocookie.com/embed/${esc(j.key)}?autoplay=1&mute=1&controls=0&modestbranding=1&rel=0&loop=1&playlist=${esc(j.key)}" title="Tráiler: ${esc(r.title)}" allow="autoplay; encrypted-media" loading="lazy"></iframe></div>
+              <div class="trailer-pie" role="button" tabindex="0">Tráiler: ${esc(r.title)}${yearOf(r.year) ? " (" + esc(yearOf(r.year)) + ")" : ""}</div>`;
+            slot.querySelector(".trailer-pie").addEventListener("click", () => window.__mgTrailer && window.__mgTrailer(j.key));
+            return;
+          }
+        }
+      } catch {}
+    }
+    if (slot) slot.remove();
+  })();
 }
 
 const KIND = { movie: "Película", series: "Serie" };
