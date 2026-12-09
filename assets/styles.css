@@ -11,7 +11,7 @@
   --amber: #f5c518;
   --violet: #a78bfa;
   --radius: 12px;
-  --max: 1300px;
+  --max: 1560px;
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
