@@ -1,6 +1,6 @@
 // MetaGest — vista de inicio (billboard rotatorio + bento en vivo + filas)
-import { listTitle, estrenos, porGenero, porDecada, porKind, stats, ensureTitle } from "../api.js?v=10";
-import { esc, titleCard, bindCards, rowSection, backdropCard, rankCard, addRowArrows, IMG, yearOf, scoreRing } from "../ui.js?v=10";
+import { listTitle, estrenos, porGenero, porDecada, porKind, stats, ensureTitle } from "../api.js?v=11";
+import { esc, titleCard, bindCards, rowSection, backdropCard, rankCard, addRowArrows, IMG, yearOf, scoreRing } from "../ui.js?v=11";
 
 export async function renderHome(app, ctx) {
   app.innerHTML = `
@@ -25,7 +25,6 @@ export async function renderHome(app, ctx) {
       <div class="hero-dots" id="heroDots"></div>
     </div>
     <div class="bento wrap" id="bento">
-      <div class="bento-item b-grande" id="bentoDestacado"></div>
       <div class="bento-item b-stats">
         <span class="kicker">GestMeta en vivo</span>
         <div class="stats-grid">
@@ -36,7 +35,6 @@ export async function renderHome(app, ctx) {
         <p class="muted" id="stActualizado">Consultando la caché…</p>
       </div>
       <div class="bento-item b-scifi" id="bentoScifi"></div>
-      <div class="bento-item b-estreno" id="bentoEstreno"></div>
     </div>
     <div class="home-dos-col" id="dosCol">
       <div class="col-mitad" id="railsPelis"></div>
@@ -125,22 +123,6 @@ export async function renderHome(app, ctx) {
     $("#stActualizado").textContent = st.actualizado ? "Caché actualizada: " + new Date(st.actualizado).toLocaleString("es-ES") : "";
   } else {
     $("#stActualizado").textContent = "Estadísticas no disponibles en este momento.";
-  }
-  const destacado = ratedM[0] ?? ratedS[0] ?? null;
-  if (destacado) {
-    $("#bentoDestacado").innerHTML = `
-      <span class="kicker">Destacado en GestMeta</span>
-      ${backdropCard(destacado)}
-      <p class="bento-pie">${esc(destacado.title ?? "")} · ${esc(destacado.year ? String(destacado.year) : "")}</p>`;
-    bindCards($("#bentoDestacado"), ctx.goTitle, ctx.goPerson);
-  }
-  const estreno0 = (estrenosPelis ?? [])[0];
-  if (estreno0) {
-    $("#bentoEstreno").innerHTML = `
-      <span class="kicker">Estreno destacado</span>
-      ${backdropCard(estreno0)}
-      <p class="bento-pie">${esc(estreno0.title ?? "")} · ${esc(String(estreno0.fecha_estreno_es ?? "").split("-").reverse().join("/"))}</p>`;
-    bindCards($("#bentoEstreno"), ctx.goTitle, ctx.goPerson);
   }
   const scifi0 = (scifiS ?? [])[0];
   if (scifi0) {

@@ -1,6 +1,6 @@
 // MetaGest — vista de búsqueda / catálogo
-import { rest, searchTitle } from "../api.js?v=10";
-import { esc, titleCard, bindCards } from "../ui.js?v=10";
+import { rest, searchTitle } from "../api.js?v=11";
+import { esc, titleCard, bindCards } from "../ui.js?v=11";
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
@@ -30,13 +30,13 @@ export function renderSearch(app, ctx, { q = "", kind = "", page = 0, label = ""
       const p = {
         select: "*",
         order: "vote_count.desc.nullslast,vote_average.desc.nullslast",
-        limit: "24", offset: String(state.page * 24),
-        vote_count: "gt.0",
+        limit: "48", offset: String(state.page * 48),
+        poster_path: "not.is.null",
       };
       if (state.kind) p.kind = `eq.${state.kind}`;
       return rest("metagest_public", p);
     }
-    return searchTitle(state.q, state.kind || null, state.page, 24);
+    return searchTitle(state.q, state.kind || null, state.page, 48);
   }
 
   async function load(reset) {
@@ -51,7 +51,7 @@ export function renderSearch(app, ctx, { q = "", kind = "", page = 0, label = ""
       }
       holder.insertAdjacentHTML("beforeend", rows.map(titleCard).join(""));
       bindCards(holder, ctx.goTitle, ctx.goPerson);
-      state.hasMore = rows.length >= 24;
+      state.hasMore = rows.length >= 48;
       moreBtn.hidden = !state.hasMore;
       info.textContent = `Página ${state.page + 1}`;
     } catch (e) {

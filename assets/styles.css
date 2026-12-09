@@ -1210,8 +1210,8 @@ h3.reparto-full, .cast-strip, #recs {
 /* bento grid en vivo */
 .bento {
   display: grid;
-  grid-template-columns: 1.6fr 1fr;
-  grid-template-rows: auto auto;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto;
   gap: 20px;
   padding: 36px clamp(14px, 3vw, 32px) 30px;
 }
