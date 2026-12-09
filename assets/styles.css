@@ -264,7 +264,8 @@ h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.025em; }
   transition: transform 0.35s var(--ease), box-shadow 0.35s, border-color 0.35s;
   animation: fadeUp 0.5s var(--ease) both;
 }
-.cards.grid .card { aspect-ratio: auto; }
+/* el póster y el meta son position:absolute: sin aspect-ratio la tarjeta colapsa */
+.cards.grid .card { aspect-ratio: 2 / 3; }
 
 @keyframes fadeUp {
   from { opacity: 0; transform: translateY(16px); }
