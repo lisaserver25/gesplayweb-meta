@@ -46,7 +46,7 @@ export async function renderDetail(app, ctx, kind, id) {
     <section class="detail-body">
       <div class="detail-main">
         <h3>Sinopsis</h3>
-        <p class="overview ${b.overview_es ? "" : "missing"}">${esc(b.overview_es || "Todavía no tenemos sinopsis en español para este título.")}</p>
+        <p class="overview ${b.overview_es || p.overview ? "" : "missing"}">${esc(b.overview_es || p.overview || "Todavía no tenemos sinopsis en español para este título.")}</p>
         ${people.length ? `<h3>Ficha técnica</h3><div class="crew-grid">${people.map((c) => `
           <div class="crew-item"><div class="lbl">${esc(c.label)}</div><div class="val">${c.id ? `<a href="/person/${esc(c.id)}" data-link>${esc(c.name)}</a>` : esc(c.name)}</div></div>`).join("")}</div>` : ""}
         ${(p.cast ?? []).length ? `<h3>Reparto principal</h3><div class="cast-strip" id="castStrip">${p.cast.map((c) => `
