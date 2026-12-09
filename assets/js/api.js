@@ -5,7 +5,7 @@ const HEADERS = { apikey: KEY, Authorization: `Bearer ${KEY}` };
 
 export async function rest(path, params = {}) {
   const qs = new URLSearchParams(params).toString();
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}${qs ? "?" + qs : ""}`, { headers: HEADERS });
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}${qs ? "?" + qs : ""}`, { headers: HEADERS, signal: AbortSignal.timeout(15000) });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return res.json();
 }
@@ -23,8 +23,9 @@ export async function restQs(pathWithQuery) {
   return res.json();
 }
 
-export function porGenero(genero, limit = 18) {
-  return restQs(`metagest_public?select=kind,tmdb_id,title,year,poster_path,vote_average,vote_count&genres=cs.{${encodeURIComponent(genero)}}&order=vote_count.desc.nullslast&limit=${limit}`);
+export function porGenero(genero, kind = null, limit = 18) {
+  const k = kind ? `&kind=eq.${kind}` : "";
+  return restQs(`metagest_public?select=kind,tmdb_id,title,year,poster_path,vote_average,vote_count&genres=cs.{${encodeURIComponent(genero)}}${k}&order=vote_count.desc.nullslast&limit=${limit}`);
 }
 
 export function porDecada(desde, hasta, limit = 18) {
@@ -35,14 +36,15 @@ export function porKind(kind, limit = 18) {
   return restQs(`metagest_public?select=kind,tmdb_id,title,year,poster_path,vote_average,vote_count&kind=eq.${kind}&order=vote_count.desc.nullslast&limit=${limit}`);
 }
 
-export function estrenos(limit = 18) {
+export function estrenos(kind = null, limit = 18) {
   const p = {
     select: "kind, tmdb_id, title, year, poster_path, backdrop_path, vote_average, vote_count, fecha_estreno_es",
     order: "fecha_estreno_es.desc.nullslast",
     limit: String(limit),
     fecha_estreno_es: "not.is.null",
-    "vote_count": "gte.5",
+    vote_count: "gte.5",
   };
+  if (kind) p.kind = `eq.${kind}`;
   return rest("metagest_public", p);
 }
 
