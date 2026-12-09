@@ -1,6 +1,6 @@
 // MetaGest — vista de inicio (billboard rotatorio + bento en vivo + filas)
-import { listTitle, estrenos, porGenero, porDecada, porKind, stats, ensureTitle } from "../api.js?v=11";
-import { esc, titleCard, bindCards, rowSection, backdropCard, rankCard, addRowArrows, IMG, yearOf, scoreRing } from "../ui.js?v=11";
+import { listTitle, estrenos, porGenero, porDecada, porKind, ensureTitle } from "../api.js?v=12";
+import { esc, titleCard, bindCards, rowSection, backdropCard, rankCard, addRowArrows, IMG, yearOf, scoreRing } from "../ui.js?v=12";
 
 export async function renderHome(app, ctx) {
   app.innerHTML = `
@@ -24,17 +24,11 @@ export async function renderHome(app, ctx) {
       </div>
       <div class="hero-dots" id="heroDots"></div>
     </div>
-    <div class="bento wrap" id="bento">
-      <div class="bento-item b-stats">
-        <span class="kicker">GestMeta en vivo</span>
-        <div class="stats-grid">
-          <div class="stat"><b id="stPelis">—</b><span>películas</span></div>
-          <div class="stat"><b id="stSeries">—</b><span>series</span></div>
-          <div class="stat"><b id="stPlataformas">—</b><span>plataformas</span></div>
-        </div>
-        <p class="muted" id="stActualizado">Consultando la caché…</p>
-      </div>
-      <div class="bento-item b-scifi" id="bentoScifi"></div>
+    <div class="mq-zone">
+      <div class="mq-head"><span class="kicker">Películas — estrenos y novedades</span></div>
+      <div class="mq" id="mqP"><div class="mq-track" id="mqTrackP"></div></div>
+      <div class="mq-head"><span class="kicker">Series — lo último del catálogo</span></div>
+      <div class="mq mq-rev" id="mqS"><div class="mq-track" id="mqTrackS"></div></div>
     </div>
     <div class="home-dos-col" id="dosCol">
       <div class="col-mitad" id="railsPelis"></div>
@@ -42,18 +36,17 @@ export async function renderHome(app, ctx) {
     </div>`;
 
   // ---- datos en paralelo ----
-  const [ratedTodas, estrenosPelis, votedM, accionM, randM, recentM, seriesTop, scifiS, recentS, randS, st] = await Promise.all([
+  const [ratedTodas, estrenosPelis, votedM, accionM, randM, recentM, seriesTop, scifiS, recentS, randS] = await Promise.all([
     listTitle({ minVotes: 100, limit: 40 }),
-    estrenos("movie", 12),
+    estrenos("movie", 14),
     listTitle({ kind: "movie", limit: 18 }),
     porGenero("Acción", "movie", 18),
     listTitle({ kind: "movie", minVotes: 20, limit: 200 }),
     listTitle({ order: "updated_at.desc.nullslast", kind: "movie", limit: 18 }),
     porKind("series", 10),
     porGenero("Ciencia ficción", "series", 12),
-    listTitle({ order: "updated_at.desc.nullslast", kind: "series", limit: 18 }),
+    listTitle({ order: "updated_at.desc.nullslast", kind: "series", limit: 20 }),
     listTitle({ kind: "series", minVotes: 20, limit: 200 }),
-    stats().catch(() => null),
   ]);
 
   const ratedM = (ratedTodas ?? []).filter((r) => r.kind === "movie");
@@ -115,23 +108,23 @@ export async function renderHome(app, ctx) {
     $("#heroDots").style.display = "none";
   }
 
-  // ---- bento en vivo ----
-  if (st) {
-    $("#stPelis").textContent = Number(st.peliculas ?? 0).toLocaleString("es-ES");
-    $("#stSeries").textContent = Number(st.series ?? 0).toLocaleString("es-ES");
-    $("#stPlataformas").textContent = st.plataformas ?? 0;
-    $("#stActualizado").textContent = st.actualizado ? "Caché actualizada: " + new Date(st.actualizado).toLocaleString("es-ES") : "";
-  } else {
-    $("#stActualizado").textContent = "Estadísticas no disponibles en este momento.";
-  }
-  const scifi0 = (scifiS ?? [])[0];
-  if (scifi0) {
-    $("#bentoScifi").innerHTML = `
-      <span class="kicker">Ciencia ficción</span>
-      ${titleCard(scifi0)}
-      <p class="bento-pie">Explora todo el género en el catálogo</p>`;
-    bindCards($("#bentoScifi"), ctx.goTitle, ctx.goPerson);
-  }
+  // ---- marquee automático (dos cintas en direcciones opuestas) ----
+  const uniqConPoster = (arr) => {
+    const vistos = new Set();
+    return (arr ?? []).filter((r) => {
+      const k = `${r.kind}:${r.tmdb_id}`;
+      if (vistos.has(k) || !r.poster_path) return false;
+      vistos.add(k);
+      return true;
+    });
+  };
+  const pelisMq = uniqConPoster([...(estrenosPelis ?? []), ...shuffle(randMPool).slice(0, 14)]).slice(0, 20);
+  const seriesMq = uniqConPoster([...(recentS ?? []), ...(seriesTop ?? []), ...shuffle(randSPool).slice(0, 14)]).slice(0, 20);
+  const htmlMqP = pelisMq.map(titleCard).join("");
+  const htmlMqS = seriesMq.map(titleCard).join("");
+  $("#mqTrackP").innerHTML = htmlMqP + htmlMqP;
+  $("#mqTrackS").innerHTML = htmlMqS + htmlMqS;
+  $$(".mq").forEach((m) => bindCards(m, ctx.goTitle, ctx.goPerson));
 
   // ---- filas ----
   const colPelis = [
