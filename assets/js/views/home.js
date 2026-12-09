@@ -1,6 +1,6 @@
 // MetaGest — vista de inicio (billboard rotatorio + filas del catálogo)
-import { listTitle, estrenos, porGenero, porDecada, porKind } from "../api.js?v=5";
-import { esc, titleCard, bindCards, rowSection, backdropCard, rankCard, addRowArrows, IMG, yearOf, scoreRing } from "../ui.js?v=5";
+import { listTitle, estrenos, porGenero, porDecada, porKind } from "../api.js?v=6";
+import { esc, titleCard, bindCards, rowSection, backdropCard, rankCard, addRowArrows, IMG, yearOf, scoreRing } from "../ui.js?v=6";
 
 export async function renderHome(app, ctx) {
   app.innerHTML = `
