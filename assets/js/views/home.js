@@ -1,6 +1,6 @@
 // MetaGest — vista de inicio
-import { listTitle } from "../api.js";
-import { esc, titleCard, personCard, bindCards, rowSection, IMG, yearOf, scoreRing, scoreOf } from "../ui.js";
+import { listTitle } from "../api.js?v=3";
+import { esc, titleCard, personCard, bindCards, rowSection, IMG, yearOf, scoreRing, scoreOf } from "../ui.js?v=3";
 
 export async function renderHome(app, ctx) {
   app.innerHTML = `
