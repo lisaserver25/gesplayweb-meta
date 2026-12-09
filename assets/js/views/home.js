@@ -162,13 +162,6 @@ export async function renderHome(app, ctx) {
     { t: "Últimas incorporadas", sub: "Recién llegadas a GestMeta", html: (recentS ?? []).map(titleCard).join("") },
     { t: "Para descubrir", sub: "Una selección aleatoria en cada visita", html: shuffle(randSPool).slice(0, 18).map(titleCard).join("") },
   ];
-  const colSeries = [
-    { t: "Top 10 series", sub: "Las más valoradas del catálogo", html: ratedS.slice(0, 10).map((r, i) => rankCard(r, i + 1)).join("") },
-    { t: "Series del catálogo", sub: "Maratones garantizados", html: (seriesTop ?? []).map(titleCard).join("") },
-    { t: "Ciencia ficción", sub: "Futuros cercanos y mundos otros", html: (scifiS ?? []).slice(1).map(titleCard).join("") },
-    { t: "Últimas incorporadas", sub: "Recién llegadas a GestMeta", html: (recentS ?? []).map(titleCard).join("") },
-    { t: "Para descubrir", sub: "Una selección aleatoria en cada visita", html: shuffle(randSPool).slice(0, 18).map(titleCard).join("") },
-  ];
   $("#railsPelis").innerHTML = colPelis.map((s) => rowSection(s.t, s.sub, s.html)).join("");
   $("#railsSeries").innerHTML = colSeries.map((s) => rowSection(s.t, s.sub, s.html)).join("");
   $$("#dosCol .row-section").forEach((sec) => {
