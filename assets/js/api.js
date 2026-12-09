@@ -18,7 +18,13 @@ export function listTitle({ order = "vote_count.desc.nullslast,vote_average.desc
 }
 
 export async function restQs(pathWithQuery) {
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/${pathWithQuery}`, { headers: HEADERS });
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${pathWithQuery}`, { headers: HEADERS, signal: AbortSignal.timeout(15000) });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+}
+
+export async function stats() {
+  const res = await fetch(`${SUPABASE_URL}/functions/v1/metagest-api/stats`, { signal: AbortSignal.timeout(15000) });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return res.json();
 }

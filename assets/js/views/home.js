@@ -1,8 +1,6 @@
-// MetaGest — vista de inicio (billboard rotatorio + dos columnas: Películas | Series)
-import { listTitle, estrenos, porGenero, porKind, porDecada } from "../api.js?v=6";
-import { esc, titleCard, bindCards, rowSection, backdropCard, rankCard, addRowArrows, IMG, yearOf, scoreRing } from "../ui.js?v=6";
-
-const API_BASE = "https://yryfhofkzlqrsscjjxlp.supabase.co/functions/v1/metagest-api";
+// MetaGest — vista de inicio (billboard rotatorio + bento en vivo + filas)
+import { listTitle, estrenos, porGenero, porDecada, porKind, stats } from "../api.js?v=7";
+import { esc, titleCard, bindCards, rowSection, backdropCard, rankCard, addRowArrows, IMG, yearOf, scoreRing } from "../ui.js?v=7";
 
 export async function renderHome(app, ctx) {
   app.innerHTML = `
@@ -18,6 +16,7 @@ export async function renderHome(app, ctx) {
           <p class="hero-overview" id="heroOverview"></p>
           <div class="hero-actions">
             <button class="btn btn-primary" id="heroGo">Ver ficha completa</button>
+            <button class="btn btn-ghost" id="heroTrailer">Ver tráiler</button>
             <button class="btn btn-ghost" id="heroExplora">Explorar el catálogo</button>
           </div>
         </div>
@@ -25,25 +24,24 @@ export async function renderHome(app, ctx) {
       </div>
       <div class="hero-dots" id="heroDots"></div>
     </div>
-    <div class="home-dos-col" id="dosCol">
-      <section class="col-mitad" id="colPelis">
-        <div class="col-header">
-          <h2 class="col-titulo">Películas</h2>
-          <div class="trailer-embed" id="trailerPelis"><div class="loading">Buscando tráiler…</div></div>
+    <div class="bento wrap" id="bento">
+      <div class="bento-item b-grande" id="bentoDestacado"></div>
+      <div class="bento-item b-stats">
+        <span class="kicker">GestMeta en vivo</span>
+        <div class="stats-grid">
+          <div class="stat"><b id="stPelis">—</b><span>películas</span></div>
+          <div class="stat"><b id="stSeries">—</b><span>series</span></div>
+          <div class="stat"><b id="stPlataformas">—</b><span>plataformas</span></div>
         </div>
-        <div id="railsPelis"></div>
-      </section>
-      <section class="col-mitad" id="colSeries">
-        <div class="col-header">
-          <h2 class="col-titulo">Series</h2>
-          <div class="trailer-embed" id="trailerSeries"><div class="loading">Buscando tráiler…</div></div>
-        </div>
-        <div id="railsSeries"></div>
-      </section>
-    </div>`;
+        <p class="muted" id="stActualizado">Consultando la caché…</p>
+      </div>
+      <div class="bento-item b-scifi" id="bentoScifi"></div>
+      <div class="bento-item b-estreno" id="bentoEstreno"></div>
+    </div>
+    <div id="home-rows"></div>`;
 
-  // ---- datos (películas y series por separado, en paralelo) ----
-  const [ratedTodas, estrenosPelis, votedM, accionM, randM, recentM, seriesTop, scifiS, recentS, randS] = await Promise.all([
+  // ---- datos en paralelo ----
+  const [ratedTodas, estrenosPelis, votedM, accionM, randM, recentM, seriesTop, scifiS, recentS, randS, st] = await Promise.all([
     listTitle({ minVotes: 100, limit: 40 }),
     estrenos("movie", 12),
     listTitle({ kind: "movie", limit: 18 }),
@@ -54,6 +52,7 @@ export async function renderHome(app, ctx) {
     porGenero("Ciencia ficción", "series", 12),
     listTitle({ order: "updated_at.desc.nullslast", kind: "series", limit: 18 }),
     listTitle({ kind: "series", minVotes: 20, limit: 200 }),
+    stats().catch(() => null),
   ]);
 
   const ratedM = (ratedTodas ?? []).filter((r) => r.kind === "movie");
@@ -61,7 +60,7 @@ export async function renderHome(app, ctx) {
   const randMPool = (randM ?? []).filter((r) => r.kind === "movie");
   const randSPool = (randS ?? []).filter((r) => r.kind === "series");
 
-  // ---- billboard rotatorio (8 titulares mezclando pelis y series) ----
+  // ---- billboard rotatorio ----
   const pool = (ratedTodas ?? []).filter((r) => r.backdrop_path && r.poster_path).slice(0, 8);
   const capas = $$("#hero .hero-bg");
   let capaActiva = 0, actual = 0, timer = null;
@@ -82,6 +81,11 @@ export async function renderHome(app, ctx) {
     $("#heroOverview").textContent = r.overview_es || "";
     $("#heroPoster").innerHTML = IMG(r.poster_path, "w342") ? `<img src="${esc(IMG(r.poster_path, "w342"))}" alt="${esc(r.title)}">` : "";
     $("#heroGo").onclick = () => ctx.goTitle(r.kind, r.tmdb_id);
+    $("#heroTrailer").onclick = async () => {
+      const res = await fetch(`https://yryfhofkzlqrsscjjxlp.supabase.co/functions/v1/metagest-api/trailer/${r.kind === "series" ? "series" : "movie"}/${r.tmdb_id}`);
+      const j = res.ok ? await res.json() : null;
+      if (window.__mgTrailer && j?.key) window.__mgTrailer(j.key);
+    };
     $$("#heroDots .hdot").forEach((d2, i2) => d2.classList.toggle("activa", i2 === idx));
   }
 
@@ -109,10 +113,35 @@ export async function renderHome(app, ctx) {
     $("#heroDots").style.display = "none";
   }
 
-  // ---- columnas: Películas | Series ----
+  // ---- bento en vivo ----
+  if (st) {
+    $("#stPelis").textContent = Number(st.peliculas ?? 0).toLocaleString("es-ES");
+    $("#stSeries").textContent = Number(st.series ?? 0).toLocaleString("es-ES");
+    $("#stPlataformas").textContent = st.plataformas ?? 0;
+    $("#stActualizado").textContent = st.actualizado ? "Caché actualizada: " + new Date(st.actualizado).toLocaleString("es-ES") : "";
+  } else {
+    $("#stActualizado").textContent = "Estadísticas no disponibles en este momento.";
+  }
+  const estreno0 = (estrenosPelis ?? [])[0];
+  if (estreno0) {
+    $("#bentoEstreno").innerHTML = `
+      <span class="kicker">Estreno destacado</span>
+      ${backdropCard(estreno0)}
+      <p class="bento-pie">${esc(estreno0.title ?? "")} · ${esc(String(estreno0.fecha_estreno_es ?? "").split("-").reverse().join("/"))}</p>`;
+    bindCards($("#bentoEstreno"), ctx.goTitle, ctx.goPerson);
+  }
+  const scifi0 = (scifiS ?? [])[0];
+  if (scifi0) {
+    $("#bentoScifi").innerHTML = `
+      <span class="kicker">Ciencia ficción</span>
+      ${titleCard(scifi0)}
+      <p class="bento-pie">Explora todo el género en el catálogo</p>`;
+    bindCards($("#bentoScifi"), ctx.goTitle, ctx.goPerson);
+  }
+
+  // ---- filas ----
   const colPelis = [
     { t: "Top 10 películas", sub: "La elite según las notas", html: ratedM.slice(0, 10).map((r, i) => rankCard(r, i + 1)).join("") },
-    { t: "Estrenos en cines", sub: "Lo último que ha llegado a las salas", html: (estrenosPelis ?? []).map(backdropCard).join("") },
     { t: "Mejor valoradas", sub: "", html: votedM.slice(0, 18).map(titleCard).join("") },
     { t: "Acción y aventura", sub: "Adrenalina de principio a fin", html: (accionM ?? []).map(titleCard).join("") },
     { t: "Para descubrir", sub: "Una selección aleatoria en cada visita", html: shuffle(randMPool).slice(0, 18).map(titleCard).join("") },
@@ -120,7 +149,7 @@ export async function renderHome(app, ctx) {
   const colSeries = [
     { t: "Top 10 series", sub: "Las más valoradas del catálogo", html: ratedS.slice(0, 10).map((r, i) => rankCard(r, i + 1)).join("") },
     { t: "Series del catálogo", sub: "Maratones garantizados", html: (seriesTop ?? []).map(titleCard).join("") },
-    { t: "Ciencia ficción", sub: "Futuros cercanos y mundos otros", html: (scifiS ?? []).map(titleCard).join("") },
+    { t: "Ciencia ficción", sub: "Futuros cercanos y mundos otros", html: (scifiS ?? []).slice(1).map(titleCard).join("") },
     { t: "Últimas incorporadas", sub: "Recién llegadas a GestMeta", html: (recentS ?? []).map(titleCard).join("") },
     { t: "Para descubrir", sub: "Una selección aleatoria en cada visita", html: shuffle(randSPool).slice(0, 18).map(titleCard).join("") },
   ];
@@ -130,23 +159,6 @@ export async function renderHome(app, ctx) {
     bindCards(sec, ctx.goTitle, ctx.goPerson);
     addRowArrows(sec);
   });
-
-  // ---- tráilers aleatorios en las cabeceras de columna ----
-  async function trailerCabecera(el, tituloBase, kind, candidatos) {
-    try {
-      const c = candidatos[Math.floor(Math.random() * candidatos.length)];
-      const res = await fetch(`${API_BASE}/trailer/${kind === "series" ? "series" : "movie"}/${c.tmdb_id}`);
-      if (!res.ok) throw new Error("sin tráiler");
-      const j = await res.json();
-      if (!j.key) throw new Error("sin key");
-      el.innerHTML = `<div class="trailer-box"><iframe src="https://www.youtube.com/embed/${esc(j.key)}?autoplay=1&mute=1&loop=1&playlist=${esc(j.key)}&controls=0&modestbranding=1&rel=0" title="Tráiler de ${esc(c.title ?? tituloBase)}" allow="autoplay; encrypted-media" loading="lazy"></iframe></div><p class="trailer-pie">${esc(c.title ?? "")}</p>`;
-    } catch {
-      el.innerHTML = "";
-    }
-  }
-  if (estrenosPelis && estrenosPelis.length) trailerCabecera($("#trailerPelis"), "Películas", "movie", estrenosPelis);
-  const topSeries = (seriesTop ?? []).slice(0, 10);
-  if (topSeries.length) trailerCabecera($("#trailerSeries"), "Series", "series", topSeries);
 }
 
 const KIND = { movie: "Película", series: "Serie" };

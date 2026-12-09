@@ -1196,3 +1196,105 @@ h3.reparto-full, .cast-strip, #recs {
   margin: 0 auto;
   padding: 0 clamp(14px, 3vw, 32px) 20px;
 }
+
+/* ============================================================
+   V5 — hero 88vh, bento grid en vivo, modal de trailer
+   ============================================================ */
+
+.hero { min-height: 88vh; }
+.hero-inner { padding-bottom: 84px; align-items: flex-end; }
+.hero-dots { bottom: 36px; }
+.hero-overview { font-size: 16.5px; margin-bottom: 30px; }
+
+/* bento grid en vivo */
+.bento {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  grid-template-rows: auto auto;
+  gap: 20px;
+  padding: 36px clamp(14px, 3vw, 32px) 30px;
+}
+.bento-item {
+  position: relative;
+  background: linear-gradient(175deg, var(--surface), rgba(10, 18, 32, 0.6));
+  border: 1px solid var(--line);
+  border-radius: var(--r-panel);
+  padding: 26px;
+  overflow: hidden;
+  animation: fadeUp 0.7s var(--ease) both;
+}
+.bento-item:nth-child(2) { animation-delay: 0.12s; }
+.bento-item:nth-child(3) { animation-delay: 0.22s; }
+.bento-item:nth-child(4) { animation-delay: 0.32s; }
+.bento-item::after {
+  content: "";
+  position: absolute;
+  top: -60px; right: -60px;
+  width: 220px; height: 220px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(1, 180, 228, 0.14), transparent 70%);
+  pointer-events: none;
+}
+.b-grande { grid-row: span 2; padding: 0; }
+.b-grande .kicker { position: relative; z-index: 2; margin: 26px 0 18px 28px; }
+.b-grande .card { border: none; border-radius: 0 0 var(--r-panel) var(--r-panel); box-shadow: none; }
+.b-grande .bento-pie {
+  position: absolute;
+  left: 28px; bottom: 22px;
+  z-index: 2;
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.9);
+}
+.stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 16px 0 12px; }
+.stat b {
+  display: block;
+  font-family: var(--font-display);
+  font-size: clamp(24px, 2.6vw, 34px);
+  font-weight: 800;
+  background: var(--grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  line-height: 1.1;
+}
+.stat span { font-size: 11.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); }
+.bento .muted { font-size: 12.5px; }
+.bento-pie { font-size: 12.5px; font-weight: 600; color: var(--muted); padding: 10px 2px 0; }
+.b-scifi .card, .b-estreno .card { max-width: 300px; }
+
+/* modal de trailer */
+.trailer-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  background: rgba(2, 5, 10, 0.92);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: tmIn 0.3s ease both;
+}
+@keyframes tmIn { from { opacity: 0; } to { opacity: 1; } }
+.trailer-modal .tm-box {
+  position: relative;
+  width: min(1100px, 92vw);
+  aspect-ratio: 16 / 9;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 40px 120px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+.trailer-modal iframe { width: 100%; height: 100%; border: none; }
+.trailer-modal .tm-close {
+  position: absolute;
+  top: -46px; right: 0;
+  background: none;
+  border: none;
+  color: #fff;
+  font-size: 26px;
+  cursor: pointer;
+  padding: 6px 12px;
+  opacity: 0.8;
+}
+.trailer-modal .tm-close:hover { opacity: 1; }

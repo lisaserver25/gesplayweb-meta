@@ -1,7 +1,7 @@
 // MetaGest — vista de ficha completa (página completa, sin modales)
-import { getTitle, getPayload, ensureTitle } from "../api.js?v=6";
-import { esc, IMG, yearOf, scoreRing, scoreOf } from "../ui.js?v=6";
-import { renderPersonStrip } from "./parts.js?v=6";
+import { getTitle, getPayload, ensureTitle } from "../api.js?v=7";
+import { esc, IMG, yearOf, scoreRing, scoreOf } from "../ui.js?v=7";
+import { renderPersonStrip } from "./parts.js?v=7";
 
 const KIND_ES = { movie: "Película", series: "Serie" };
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -85,9 +85,7 @@ export async function renderDetail(app, ctx, kind, id) {
     </section>`;
 
   const trailerBtn = $("#playTrailer");
-  if (trailerBtn) trailerBtn.addEventListener("click", () => {
-    $(".trailer-box")?.scrollIntoView({ behavior: "smooth" });
-  });
+  if (trailerBtn) trailerBtn.addEventListener("click", () => window.__mgTrailer && window.__mgTrailer(p.trailer));
   bindCards($("#recs"), ctx.goTitle, ctx.goPerson);
   renderPersonStrip($("#castStrip"), p.cast ?? [], ctx);
 

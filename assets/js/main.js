@@ -1,8 +1,8 @@
 // MetaGest — router + arranque
-import { renderHome } from "./views/home.js?v=6";
-import { renderSearch } from "./views/search.js?v=6";
-import { renderDetail } from "./views/detail.js?v=6";
-import { renderPerson } from "./views/person.js?v=6";
+import { renderHome } from "./views/home.js?v=7";
+import { renderSearch } from "./views/search.js?v=7";
+import { renderDetail } from "./views/detail.js?v=7";
+import { renderPerson } from "./views/person.js?v=7";
 
 const app = document.getElementById("app");
 const ctx = {
@@ -85,4 +85,18 @@ document.addEventListener("click", (e) => {
   navigate(a.getAttribute("href"));
 });
 window.addEventListener("popstate", render);
+
+// Modal de tráiler a pantalla grande (lo usan home y ficha)
+window.__mgTrailer = function (key) {
+  if (!key) return;
+  const ov = document.createElement("div");
+  ov.className = "trailer-modal";
+  ov.innerHTML = `
+    <div class="tm-box">
+      <button class="tm-close" aria-label="Cerrar">✕</button>
+      <iframe src="https://www.youtube.com/embed/${key}?autoplay=1&rel=0" title="Tráiler" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>
+    </div>`;
+  ov.addEventListener("click", (e) => { if (e.target === ov || e.target.closest(".tm-close")) ov.remove(); });
+  document.body.appendChild(ov);
+};
 render();
