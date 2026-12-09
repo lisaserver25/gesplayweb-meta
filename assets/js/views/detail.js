@@ -1,5 +1,5 @@
 // MetaGest — vista de ficha completa (página completa, sin modales)
-import { getTitle, getPayload } from "../api.js";
+import { getTitle, getPayload, ensureTitle } from "../api.js";
 import { esc, IMG, yearOf, scoreRing, scoreOf } from "../ui.js";
 import { renderPersonStrip } from "./parts.js";
 
@@ -8,10 +8,17 @@ const $ = (sel, root = document) => root.querySelector(sel);
 
 export async function renderDetail(app, ctx, kind, id) {
   app.innerHTML = `<div class="loading" style="padding:60px">Cargando ficha…</div>`;
-  const [base, payloadRes] = await Promise.all([
+  let [base, payloadRes] = await Promise.all([
     getTitle(kind, id),
     getPayload(kind, id).catch(() => []),
   ]);
+  if (!base?.[0]) {
+    // No está en GestMeta: descarga bajo demanda desde TMDB (queda cacheada) y se muestra.
+    try {
+      const j = await ensureTitle(kind, id);
+      if (j?.base) { base = [j.base]; payloadRes = [{ payload: j.payload }]; }
+    } catch { /* sin conexión con TMDB */ }
+  }
   const b = base?.[0];
   if (!b) { app.innerHTML = `<div class="loading">Ficha no encontrada.</div>`; return; }
   const p = payloadRes?.[0]?.payload ?? {};

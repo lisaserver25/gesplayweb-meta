@@ -1,12 +1,16 @@
 // MetaGest — vista de persona (biografía + filmografía)
-import { getPerson } from "../api.js";
+import { getPerson, ensurePerson } from "../api.js";
 import { esc, IMG, titleCard, bindCards } from "../ui.js";
 
 const $ = (sel, root = document) => root.querySelector(sel);
 
 export async function renderPerson(app, ctx, id) {
   app.innerHTML = `<div class="loading" style="padding:60px">Cargando persona…</div>`;
-  const rows = await getPerson(id);
+  let rows = await getPerson(id);
+  if (!rows?.[0]) {
+    // No está en GestMeta: descarga bajo demanda desde TMDB (queda cacheada) y se muestra.
+    try { const j = await ensurePerson(id); rows = j?.persona ? [j.persona] : []; } catch { rows = []; }
+  }
   const p = rows?.[0];
   if (!p) { app.innerHTML = `<div class="loading">Persona no encontrada.</div>`; return; }
 

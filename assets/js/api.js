@@ -40,3 +40,19 @@ export function getPayload(kind, id) {
 export function getPerson(id) {
   return rest("metagest_persons_v", { select: "*", id: `eq.${id}`, limit: "1" });
 }
+
+// Descarga bajo demanda: si el título no está en GestMeta, el edge lo trae de
+// TMDB es-ES, lo cachea (repromax_tmdb_cache + metagest_details) y lo devuelve.
+export async function ensureTitle(kind, id) {
+  const res = await fetch(`${SUPABASE_URL}/functions/v1/metagest-api/ensure/title/${kind}/${id}`);
+  if (!res.ok) return null;
+  const j = await res.json();
+  return { base: j.base ?? null, payload: j.payload ?? {} };
+}
+
+export async function ensurePerson(id) {
+  const res = await fetch(`${SUPABASE_URL}/functions/v1/metagest-api/ensure/person/${id}`);
+  if (!res.ok) return null;
+  const j = await res.json();
+  return { persona: j.persona ?? null };
+}
