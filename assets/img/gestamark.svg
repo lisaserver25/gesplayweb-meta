@@ -1,31 +1,42 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 700" role="img" aria-label="MetaGest">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 760" role="img" aria-label="MetaGest">
   <defs>
-    <linearGradient id="gG2" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#56C6F2"/>
-      <stop offset="0.55" stop-color="#2196DC"/>
-      <stop offset="1" stop-color="#0F7ECB"/>
+    <linearGradient id="gG2" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#49C1F2"/>
+      <stop offset="0.5" stop-color="#1F9AD6"/>
+      <stop offset="1" stop-color="#0C77C6"/>
     </linearGradient>
     <linearGradient id="gTile2" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#FFFFFF"/>
-      <stop offset="1" stop-color="#D3DCE6"/>
+      <stop offset="0.6" stop-color="#E8EDF2"/>
+      <stop offset="1" stop-color="#C6D2DE"/>
     </linearGradient>
     <linearGradient id="gPlay2" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#4FC3F7"/>
-      <stop offset="1" stop-color="#0F86DB"/>
+      <stop offset="0" stop-color="#43BCF1"/>
+      <stop offset="1" stop-color="#0D77C6"/>
     </linearGradient>
   </defs>
+
   <g>
-    <rect x="445" y="55" width="495" height="585" rx="145" fill="url(#gTile2)" transform="rotate(7 692 348)"/>
-    <path d="M625 210 L855 350 L625 490 Z" fill="url(#gPlay2)" stroke="url(#gPlay2)" stroke-width="44" stroke-linejoin="round"/>
+    <path d="M 520 45
+             L 630 45
+             Q 800 45 895 180
+             Q 965 270 965 375
+             Q 965 490 890 580
+             Q 795 715 630 715
+             L 520 715
+             Q 440 715 440 625
+             L 440 135
+             Q 440 45 520 45 Z"
+          fill="url(#gTile2)" stroke="#0B1622" stroke-width="12"/>
+    <path d="M 650 235 L 900 375 L 650 515 Z"
+          fill="url(#gPlay2)" stroke="#0B1622" stroke-width="12" stroke-linejoin="round"/>
   </g>
-  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <g stroke="#0A4A7E" stroke-width="106" opacity="0.45">
-      <path d="M 543 178 A 250 250 0 1 0 648 428"/>
-      <path d="M 648 428 L 472 428 L 472 585"/>
-    </g>
-    <g stroke="url(#gG2)" stroke-width="92">
-      <path d="M 543 178 A 250 250 0 1 0 648 428"/>
-      <path d="M 648 428 L 472 428 L 472 585"/>
-    </g>
+
+  <g>
+    <path d="M 565 165 A 260 260 0 1 0 605 440" fill="none" stroke="#0B1622" stroke-width="112" stroke-linecap="round"/>
+    <path d="M 565 165 A 260 260 0 1 0 605 440" fill="none" stroke="url(#gG2)" stroke-width="88" stroke-linecap="round"/>
+    <path d="M 380 315 L 640 315 Q 672 315 672 348 L 672 420 L 492 420 L 492 500 Q 492 532 460 532 L 380 532
+             Q 348 532 348 500 L 348 347 Q 348 315 380 315 Z"
+          fill="url(#gG2)" stroke="#0B1622" stroke-width="12"/>
   </g>
 </svg>

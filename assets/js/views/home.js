@@ -1,10 +1,11 @@
 // MetaGest — vista de inicio (billboard rotatorio + bento en vivo + filas)
-import { listTitle, estrenos, porGenero, porDecada, porKind, ensureTitle } from "../api.js?v=13";
-import { esc, titleCard, bindCards, rowSection, backdropCard, rankCard, addRowArrows, IMG, yearOf, scoreRing } from "../ui.js?v=13";
+import { listTitle, estrenos, porGenero, porDecada, porKind, ensureTitle } from "../api.js?v=14";
+import { esc, titleCard, bindCards, rowSection, backdropCard, rankCard, addRowArrows, IMG, yearOf, scoreRing } from "../ui.js?v=14";
 
 export async function renderHome(app, ctx) {
   app.innerHTML = `
     <div id="hero" class="hero">
+      <img src="/assets/img/logometa.svg" alt="MetaGest" class="hero-logo">
       <div class="hero-bg" data-cap="a"></div>
       <div class="hero-bg" data-cap="b"></div>
       <div class="hero-fade"></div>
