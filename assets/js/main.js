@@ -1,11 +1,24 @@
 // MetaGest — router + arranque
-import { renderHome } from "./views/home.js?v=18";
-import { renderSearch } from "./views/search.js?v=18";
-import { renderDetail } from "./views/detail.js?v=18";
-import { renderPerson } from "./views/person.js?v=18";
-import { catBySlug, LEGACY } from "./categories.js?v=18";
+import { renderHome } from "./views/home.js?v=19";
+import { renderSearch } from "./views/search.js?v=19";
+import { renderDetail } from "./views/detail.js?v=19";
+import { renderPerson } from "./views/person.js?v=19";
+import { catBySlug, LEGACY } from "./categories.js?v=19";
 
 const app = document.getElementById("app");
+// Nunca más página en blanco silenciosa: los errores se muestran en pantalla.
+window.addEventListener("error", (e) => {
+  const el = document.getElementById("app");
+  if (el && !el.innerHTML.trim()) {
+    el.innerHTML = `<div class="loading">Error al cargar: ${String(e.message ?? "desconocido").slice(0, 200)}</div>`;
+  }
+});
+window.addEventListener("unhandledrejection", (e) => {
+  const el = document.getElementById("app");
+  if (el && !el.innerHTML.trim()) {
+    el.innerHTML = `<div class="loading">Error al cargar: ${String(e.reason?.message ?? e.reason ?? "desconocido").slice(0, 200)}</div>`;
+  }
+});
 const ctx = {
   goTitle: (kind, id) => navigate(`/${kind}/${id}`),
   goPerson: (id) => navigate(`/person/${id}`),
