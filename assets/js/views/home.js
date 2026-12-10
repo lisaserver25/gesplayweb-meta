@@ -144,6 +144,15 @@ export async function renderHome(app, ctx) {
   ];
   $("#railsPelis").innerHTML = colPelis.map((s) => rowSection(s.t, s.sub, s.html)).join("");
   $("#railsSeries").innerHTML = colSeries.map((s) => rowSection(s.t, s.sub, s.html)).join("");
+  requestAnimationFrame(() => {
+    try {
+      const dbg = [];
+      $$("#dosCol .cards.scroll").forEach((row, i) => {
+        [...row.children].forEach((c) => dbg.push(`${i}:${(c.querySelector(".card-title")?.textContent || "?").slice(0, 12)}|${Math.round(c.offsetWidth)}x${Math.round(c.offsetHeight)}|no=${!!c.querySelector(".noimg")}|ar=${getComputedStyle(c).aspectRatio}`));
+      });
+      document.title = dbg.join(";");
+    } catch (e) { document.title = "ERR:" + e.message; }
+  });
   $$("#dosCol .row-section").forEach((sec) => {
     bindCards(sec, ctx.goTitle, ctx.goPerson);
     addRowArrows(sec);
