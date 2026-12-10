@@ -1282,3 +1282,54 @@ h3.reparto-full, .cast-strip, #recs {
   opacity: 0.8;
 }
 .trailer-modal .tm-close:hover { opacity: 1; }
+
+/* ============ barra de categorías (responsive) ============ */
+
+.catbar {
+  background: linear-gradient(rgba(4, 7, 13, 0.55), rgba(4, 7, 13, 0.35));
+  border-bottom: 1px solid var(--line);
+}
+.catbar-inner {
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 0 clamp(14px, 3vw, 32px);
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.catbar-inner::-webkit-scrollbar { display: none; }
+.catbar a {
+  flex: 0 0 auto;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  padding: 9px 14px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  white-space: nowrap;
+  transition: color 0.18s, background 0.18s, border-color 0.18s;
+}
+.catbar a:hover { color: var(--text); background: rgba(255, 255, 255, 0.05); }
+.catbar a.active {
+  color: var(--text);
+  background: linear-gradient(90deg, rgba(144, 206, 161, 0.18), rgba(1, 180, 228, 0.18));
+  border-color: rgba(1, 180, 228, 0.35);
+}
+
+/* responsive: cabecera apilada y búsqueda fluida */
+@media (max-width: 900px) {
+  .topbar-inner { height: auto; padding-top: 8px; padding-bottom: 8px; flex-wrap: wrap; gap: 10px; }
+  .brand-logo { height: 64px; }
+  .searchbox { flex: 1 1 100%; max-width: none; order: 3; }
+}
+@media (max-width: 560px) {
+  .catbar a { font-size: 12.5px; padding: 8px 12px; }
+  .cards { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 12px; }
+  .detail-body { grid-template-columns: 1fr; }
+  .dh-title { font-size: 26px; }
+  .person-hero .pphoto { width: 160px; }
+  .page-mark { height: 40px; }
+  .hero-inner { padding: 16px; }
+}

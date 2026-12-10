@@ -1,13 +1,15 @@
 // MetaGest — router + arranque
-import { renderHome } from "./views/home.js?v=17";
-import { renderSearch } from "./views/search.js?v=17";
-import { renderDetail } from "./views/detail.js?v=17";
-import { renderPerson } from "./views/person.js?v=17";
+import { renderHome } from "./views/home.js?v=18";
+import { renderSearch } from "./views/search.js?v=18";
+import { renderDetail } from "./views/detail.js?v=18";
+import { renderPerson } from "./views/person.js?v=18";
+import { catBySlug } from "../categories.js?v=18";
 
 const app = document.getElementById("app");
 const ctx = {
   goTitle: (kind, id) => navigate(`/${kind}/${id}`),
   goPerson: (id) => navigate(`/person/${id}`),
+  go: (url) => navigate(url),
 };
 
 function parseRoute() {
@@ -17,11 +19,13 @@ function parseRoute() {
   const kindFilter = search.get("kind");
   let m;
   if (path === "/" || path === "/index.html") return { name: "home" };
-  if (path === "/peliculas") return { name: "browse", kind: "movie" };
-  if (path === "/series") return { name: "browse", kind: "series" };
   if (path === "/search") return { name: "search", q: q ?? "", kind: kindFilter ?? "" };
   if ((m = path.match(/^\/(movie|series)\/(\d+)$/))) return { name: "detail", kind: m[1], id: m[2] };
   if ((m = path.match(/^\/person\/(\d+)$/))) return { name: "person", id: m[1] };
+  // Categorías: /peliculas, /series, /documentales, /infantiles, /anime, …
+  const slug = path.replace(/^\//, "");
+  const cat = catBySlug(slug);
+  if (cat) return { name: "browse", cat, slug };
   return { name: "home" };
 }
 
@@ -30,9 +34,12 @@ function navigate(url) {
   render();
 }
 
-function setActiveNav(name) {
+function setActiveNav(slug) {
   document.querySelectorAll(".nav a").forEach((a) => {
-    a.classList.toggle("active", a.dataset.nav === name);
+    a.classList.toggle("active", a.dataset.nav === slug);
+  });
+  document.querySelectorAll(".catbar a, .catbar button").forEach((a) => {
+    a.classList.toggle("active", (a.dataset.slug ?? "") === slug);
   });
 }
 
@@ -44,10 +51,10 @@ function render() {
     document.title = "MetaGest — La base de datos de películas y series";
     renderHome(app, ctx);
   } else if (route.name === "browse") {
-    setActiveNav(route.kind === "movie" ? "movie" : "series");
-    const label = route.kind === "movie" ? "Películas" : "Series";
-    document.title = `${label} — MetaGest`;
-    renderSearch(app, ctx, { kind: route.kind, page: 0, label });
+    const cat = route.cat ?? { kind: route.kind, label: route.kind === "movie" ? "Películas" : "Series" };
+    setActiveNav(route.slug ?? route.kind ?? "");
+    document.title = `${cat.label} — MetaGest`;
+    renderSearch(app, ctx, { catSlug: route.slug, kind: cat.kind ?? "", page: 0, label: cat.label });
   } else if (route.name === "search") {
     setActiveNav("");
     renderSearch(app, ctx, { q: route.q, kind: route.kind, page: 0 });

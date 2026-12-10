@@ -1,15 +1,26 @@
-// MetaGest — vista de búsqueda / catálogo
-import { rest, searchTitle } from "../api.js?v=17";
-import { esc, titleCard, bindCards } from "../ui.js?v=17";
+// MetaGest — vista de búsqueda / catálogo / categoría
+import { rest, restQs, searchTitle, listCategory } from "../api.js?v=18";
+import { esc, titleCard, bindCards } from "../ui.js?v=18";
+import { CATEGORIES } from "../categories.js?v=18";
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
-export function renderSearch(app, ctx, { q = "", kind = "", page = 0, label = "" }) {
-  const isCatalog = !q || q === "*";
+// opts: { q, kind, catSlug, page, label }
+export function renderSearch(app, ctx, opts = {}) {
+  const { q = "", kind = "", page = 0 } = opts;
+  const cat = opts.catSlug ? CATEGORIES.find((c) => c.slug === opts.catSlug) ?? null : null;
+  const isCatalog = (!q || q === "*") && cat === null;
+  const label = opts.label || (cat ? cat.label : (isCatalog ? "Catálogo" : (q === "*" ? "Catálogo" : `Resultados para «${esc(q)}»`)));
+
   app.innerHTML = `
-    <div class="page-head"><h1><img src="/assets/img/logometa.png" alt="" class="page-mark">${esc(label || (isCatalog ? "Catálogo" : `Resultados para «${esc(q)}»`))}</h1></div>
+    <div class="page-head"><h1><img src="/assets/img/logometa.png" alt="" class="page-mark">${esc(label)}</h1></div>
     <div class="search-meta">
+      <div class="chips" id="catChips">
+        <button data-cat="" ${cat === null ? 'class="active"' : ""}>Todo</button>
+        ${CATEGORIES.filter((c) => ["documentales", "infantiles", "anime", "programas-tv"].includes(c.slug)).map((c) => `
+          <button data-cat="${esc(c.slug)}" ${cat?.slug === c.slug ? 'class="active"' : ""}>${esc(c.label)}</button>`).join("")}
+      </div>
       <div class="chips" id="kindChips">
         <button data-k="" ${kind === "" ? 'class="active"' : ""}>Todo</button>
         <button data-k="movie" ${kind === "movie" ? 'class="active"' : ""}>Películas</button>
@@ -20,23 +31,25 @@ export function renderSearch(app, ctx, { q = "", kind = "", page = 0, label = ""
     <div class="cards grid" id="searchResults"><div class="loading">Cargando…</div></div>
     <div class="loadmore"><button id="loadMore" hidden>Cargar más</button></div>`;
 
-  const state = { q, kind, page, loading: false, hasMore: false };
+  const state = { q, kind, cat, page, loading: false, hasMore: false };
   const holder = $("#searchResults");
   const info = $("#searchInfo");
   const moreBtn = $("#loadMore");
 
   async function fetchRows() {
+    const limit = 48;
+    if (state.cat) return listCategory(state.cat, state.page, limit);
     if (isCatalog) {
       const p = {
         select: "*",
         order: "vote_count.desc.nullslast,vote_average.desc.nullslast",
-        limit: "48", offset: String(state.page * 48),
+        limit: String(limit), offset: String(state.page * limit),
         poster_path: "not.is.null",
       };
       if (state.kind) p.kind = `eq.${state.kind}`;
       return rest("metagest_public", p);
     }
-    return searchTitle(state.q, state.kind || null, state.page, 48);
+    return searchTitle(state.q, state.kind || null, state.page, limit);
   }
 
   async function load(reset) {
@@ -47,7 +60,7 @@ export function renderSearch(app, ctx, { q = "", kind = "", page = 0, label = ""
     try {
       const rows = await fetchRows();
       if (reset) {
-        holder.innerHTML = rows.length ? "" : `<div class="loading">${isCatalog ? "El catálogo está vacío." : `Sin resultados para «${esc(q)}».`}</div>`;
+        holder.innerHTML = rows.length ? "" : `<div class="loading">${isCatalog || state.cat ? "El catálogo está vacío." : `Sin resultados para «${esc(q)}».`}</div>`;
       }
       holder.insertAdjacentHTML("beforeend", rows.map(titleCard).join(""));
       bindCards(holder, ctx.goTitle, ctx.goPerson);
@@ -69,6 +82,11 @@ export function renderSearch(app, ctx, { q = "", kind = "", page = 0, label = ""
     state.kind = b.dataset.k;
     state.page = 0;
     load(true);
+  }));
+  $$("#catChips button").forEach((b) => b.addEventListener("click", () => {
+    const slug = b.dataset.cat;
+    const target = slug ? `/${slug}` : (state.q ? `/search?q=${encodeURIComponent(state.q)}` : "/peliculas");
+    ctx.go(target);
   }));
   moreBtn.addEventListener("click", () => { state.page += 1; load(false); });
 

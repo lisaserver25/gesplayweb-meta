@@ -42,6 +42,16 @@ export function porKind(kind, limit = 18) {
   return restQs(`metagest_public?select=kind,tmdb_id,title,year,poster_path,vote_average,vote_count&kind=eq.${kind}&order=vote_count.desc.nullslast&limit=${limit}`);
 }
 
+// Categoría = preset de géneros (any-of con or=) + tipo opcional + paginación.
+export function listCategory(cat, page = 0, limit = 48) {
+  const params = [`select=*`, `order=vote_count.desc.nullslast,vote_average.desc.nullslast`, `limit=${limit}`, `offset=${page * limit}`, `poster_path=not.is.null`];
+  if (cat.kind) params.push(`kind=eq.${cat.kind}`);
+  const names = (cat.genres ?? []).map((g) => encodeURIComponent(g));
+  if (names.length === 1) params.push(`genres=cs.{${names[0]}}`);
+  else if (names.length > 1) params.push(`or=(${names.map((n) => `genres.cs.{${n}}`).join(",")})`);
+  return restQs(`metagest_public?${params.join("&")}`);
+}
+
 export function estrenos(kind = null, limit = 18) {
   const p = {
     select: "kind, tmdb_id, title, year, poster_path, backdrop_path, vote_average, vote_count, fecha_estreno_es",
