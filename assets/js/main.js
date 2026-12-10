@@ -104,7 +104,24 @@ document.addEventListener("click", (e) => {
 document.addEventListener("click", (e) => {
   if (!e.target.closest(".drop")) document.querySelectorAll(".drop.open").forEach((d) => d.classList.remove("open"));
 });
-window.addEventListener("popstate", render);
+
+// Gracia de cierre: al salir con el ratón del desplegable espera 250 ms antes
+// de cerrar (evita que se cierre al mover el cursor hacia los items).
+document.querySelectorAll(".drop").forEach((drop) => {
+  let closeTimer = null;
+  drop.addEventListener("mouseenter", () => {
+    if (closeTimer) { clearTimeout(closeTimer); closeTimer = null; }
+    if (window.matchMedia("(hover: hover) and (min-width: 901px)").matches) drop.classList.add("open");
+  });
+  drop.addEventListener("mouseleave", () => {
+    if (!window.matchMedia("(hover: hover) and (min-width: 901px)").matches) return;
+    closeTimer = setTimeout(() => drop.classList.remove("open"), 250);
+  });
+});
+window.addEventListener("popstate", () => {
+  document.querySelectorAll(".drop.open").forEach((d) => d.classList.remove("open"));
+  render();
+});
 
 // Modal de tráiler a pantalla grande (lo usan home y ficha)
 window.__mgTrailer = function (key) {
