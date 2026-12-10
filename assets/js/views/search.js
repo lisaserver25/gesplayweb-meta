@@ -1,6 +1,6 @@
 // MetaGest — vista de búsqueda / catálogo
-import { rest, searchTitle } from "../api.js?v=15";
-import { esc, titleCard, bindCards } from "../ui.js?v=15";
+import { rest, searchTitle } from "../api.js?v=16";
+import { esc, titleCard, bindCards } from "../ui.js?v=16";
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
@@ -8,7 +8,7 @@ const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 export function renderSearch(app, ctx, { q = "", kind = "", page = 0, label = "" }) {
   const isCatalog = !q || q === "*";
   app.innerHTML = `
-    <div class="page-head"><h1><img src="/assets/img/gestamark.svg" alt="" class="page-mark">${esc(label || (isCatalog ? "Catálogo" : `Resultados para «${esc(q)}»`))}</h1></div>
+    <div class="page-head"><h1><img src="/assets/img/logometa.png" alt="" class="page-mark">${esc(label || (isCatalog ? "Catálogo" : `Resultados para «${esc(q)}»`))}</h1></div>
     <div class="search-meta">
       <div class="chips" id="kindChips">
         <button data-k="" ${kind === "" ? 'class="active"' : ""}>Todo</button>
