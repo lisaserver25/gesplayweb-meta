@@ -26,24 +26,37 @@
         <input id="searchInput" type="search" placeholder="Buscar película, serie…" aria-label="Buscar por título" maxlength="60">
       </form>
     </div>
-    <nav class="catbar">
-      <div class="catbar-inner">
-        <a href="/" data-link data-slug="home">Inicio</a>
-        <a href="/peliculas" data-link data-slug="peliculas">Películas</a>
-        <a href="/series" data-link data-slug="series">Series</a>
-        <a href="/documentales" data-link data-slug="documentales">Documentales</a>
-        <a href="/infantiles" data-link data-slug="infantiles">Infantiles</a>
-        <a href="/anime" data-link data-slug="anime">Anime y Animación</a>
-        <a href="/programas-tv" data-link data-slug="programas-tv">Programas TV</a>
-        <a href="/accion" data-link data-slug="accion">Acción y Aventura</a>
-        <a href="/comedia" data-link data-slug="comedia">Comedia</a>
-        <a href="/terror" data-link data-slug="terror">Terror</a>
-        <a href="/romance" data-link data-slug="romance">Romance</a>
-        <a href="/ciencia-ficcion" data-link data-slug="ciencia-ficcion">Ciencia ficción</a>
-        <a href="/drama" data-link data-slug="drama">Drama</a>
-        <a href="/misterio" data-link data-slug="misterio">Misterio y Suspense</a>
-        <a href="/fantasia" data-link data-slug="fantasia">Fantasía</a>
+    <nav class="mainnav">
+      <a href="/" data-link data-slug="home">Inicio</a>
+      <div class="drop">
+        <a href="/peliculas" data-link data-slug="peliculas" class="drop-toggle">Películas <span class="caret">▾</span></a>
+        <div class="drop-menu">
+          <a href="/peliculas" data-link data-slug="peliculas">Todas las películas</a>
+          <a href="/peliculas-documentales" data-link data-slug="peliculas-documentales">Documentales</a>
+          <a href="/peliculas-infantiles" data-link data-slug="peliculas-infantiles">Infantiles y Familia</a>
+          <a href="/peliculas-accion" data-link data-slug="peliculas-accion">Acción y Aventura</a>
+          <a href="/peliculas-comedia" data-link data-slug="peliculas-comedia">Comedia</a>
+          <a href="/peliculas-terror" data-link data-slug="peliculas-terror">Terror</a>
+          <a href="/peliculas-romance" data-link data-slug="peliculas-romance">Romance</a>
+          <a href="/peliculas-ciencia-ficcion" data-link data-slug="peliculas-ciencia-ficcion">Ciencia ficción y Fantasía</a>
+          <a href="/peliculas-drama" data-link data-slug="peliculas-drama">Drama</a>
+          <a href="/peliculas-misterio" data-link data-slug="peliculas-misterio">Misterio y Suspense</a>
+        </div>
       </div>
+      <div class="drop">
+        <a href="/series" data-link data-slug="series" class="drop-toggle">Series <span class="caret">▾</span></a>
+        <div class="drop-menu">
+          <a href="/series" data-link data-slug="series">Todas las series</a>
+          <a href="/series-documentales" data-link data-slug="series-documentales">Documentales</a>
+          <a href="/series-infantiles" data-link data-slug="series-infantiles">Infantiles y Familia</a>
+          <a href="/series-animacion" data-link data-slug="series-animacion">Animación y Anime</a>
+          <a href="/series-comedia" data-link data-slug="series-comedia">Comedia</a>
+          <a href="/series-drama" data-link data-slug="series-drama">Drama</a>
+          <a href="/series-misterio" data-link data-slug="series-misterio">Misterio y Suspense</a>
+          <a href="/series-ciencia-ficcion" data-link data-slug="series-ciencia-ficcion">Ciencia ficción y Fantasía</a>
+        </div>
+      </div>
+      <a href="/programas-tv" data-link data-slug="programas-tv">Programas TV</a>
     </nav>
   </header>
 

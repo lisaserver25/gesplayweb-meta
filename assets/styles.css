@@ -1333,3 +1333,63 @@ h3.reparto-full, .cast-strip, #recs {
   .page-mark { height: 40px; }
   .hero-inner { padding: 16px; }
 }
+
+/* ============ menús desplegables ============ */
+
+.mainnav { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+.mainnav a { color: var(--muted); font-size: 13.5px; font-weight: 700; padding: 9px 14px; border-radius: 10px; }
+.mainnav a:hover { color: var(--text); background: rgba(255, 255, 255, 0.05); }
+.mainnav a.active { color: var(--text); background: linear-gradient(90deg, rgba(144, 206, 161, 0.16), rgba(1, 180, 228, 0.16)); }
+
+.drop { position: relative; }
+.drop-toggle { display: inline-flex; align-items: center; gap: 5px; }
+.drop-toggle .caret { font-size: 9px; opacity: 0.7; transition: transform 0.2s; }
+.drop.open .drop-toggle .caret, .drop:hover .drop-toggle .caret { transform: rotate(180deg); }
+.drop.open > .drop-toggle, .drop:hover > .drop-toggle { color: var(--text); background: rgba(255, 255, 255, 0.06); }
+
+.drop-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  min-width: 230px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 8px;
+  display: none;
+  flex-direction: column;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+  z-index: 200;
+}
+.drop.open .drop-menu { display: flex; }
+.drop-menu a {
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 9px 14px;
+  border-radius: 9px;
+}
+.drop-menu a:hover { background: rgba(1, 180, 228, 0.12); color: var(--cyan); }
+.drop-menu a.active { background: linear-gradient(90deg, rgba(144, 206, 161, 0.16), rgba(1, 180, 228, 0.16)); color: var(--text); }
+
+@media (hover: hover) and (min-width: 901px) {
+  .drop:hover .drop-menu { display: flex; }
+}
+
+/* móvil: el desplegable se abre como panel bajo la cabecera */
+@media (max-width: 900px) {
+  .topbar-inner { flex-wrap: wrap; height: auto; padding-top: 8px; padding-bottom: 8px; gap: 10px; }
+  .brand-logo { height: 60px; }
+  .searchbox { flex: 1 1 100%; max-width: none; order: 3; }
+  .mainnav { order: 4; flex: 1 1 100%; margin-left: 0; overflow-x: auto; scrollbar-width: none; }
+  .mainnav::-webkit-scrollbar { display: none; }
+  .drop-menu {
+    position: fixed;
+    left: 0; right: 0;
+    top: 0;
+    min-width: 0;
+    width: 100%;
+    border-radius: 0 0 16px 16px;
+    padding-top: 12px;
+  }
+}

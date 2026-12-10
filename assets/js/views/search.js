@@ -1,7 +1,7 @@
 // MetaGest — vista de búsqueda / catálogo / categoría
 import { rest, restQs, searchTitle, listCategory } from "../api.js?v=18";
 import { esc, titleCard, bindCards } from "../ui.js?v=18";
-import { CATEGORIES } from "../categories.js?v=18";
+import { CATEGORIES } from "./categories.js?v=18";
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));

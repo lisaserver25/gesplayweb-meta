@@ -3,7 +3,7 @@ import { renderHome } from "./views/home.js?v=18";
 import { renderSearch } from "./views/search.js?v=18";
 import { renderDetail } from "./views/detail.js?v=18";
 import { renderPerson } from "./views/person.js?v=18";
-import { catBySlug } from "../categories.js?v=18";
+import { catBySlug, LEGACY } from "./categories.js?v=18";
 
 const app = document.getElementById("app");
 const ctx = {
@@ -22,10 +22,11 @@ function parseRoute() {
   if (path === "/search") return { name: "search", q: q ?? "", kind: kindFilter ?? "" };
   if ((m = path.match(/^\/(movie|series)\/(\d+)$/))) return { name: "detail", kind: m[1], id: m[2] };
   if ((m = path.match(/^\/person\/(\d+)$/))) return { name: "person", id: m[1] };
-  // Categorías: /peliculas, /series, /documentales, /infantiles, /anime, …
+  // Categorías por slug (menús desplegables) + redirecciones de slugs antiguos
   const slug = path.replace(/^\//, "");
-  const cat = catBySlug(slug);
-  if (cat) return { name: "browse", cat, slug };
+  const resolved = catBySlug(slug) ? slug : (LEGACY[slug] ?? null);
+  const cat = resolved ? catBySlug(resolved) : null;
+  if (cat) return { name: "browse", cat, slug: resolved, grupo: cat.grupo ?? resolved };
   return { name: "home" };
 }
 
@@ -35,10 +36,7 @@ function navigate(url) {
 }
 
 function setActiveNav(slug) {
-  document.querySelectorAll(".nav a").forEach((a) => {
-    a.classList.toggle("active", a.dataset.nav === slug);
-  });
-  document.querySelectorAll(".catbar a, .catbar button").forEach((a) => {
+  document.querySelectorAll(".mainnav [data-slug]").forEach((a) => {
     a.classList.toggle("active", (a.dataset.slug ?? "") === slug);
   });
 }
@@ -51,10 +49,9 @@ function render() {
     document.title = "MetaGest — La base de datos de películas y series";
     renderHome(app, ctx);
   } else if (route.name === "browse") {
-    const cat = route.cat ?? { kind: route.kind, label: route.kind === "movie" ? "Películas" : "Series" };
-    setActiveNav(route.slug ?? route.kind ?? "");
-    document.title = `${cat.label} — MetaGest`;
-    renderSearch(app, ctx, { catSlug: route.slug, kind: cat.kind ?? "", page: 0, label: cat.label });
+    setActiveNav(route.grupo);
+    document.title = `${route.cat.label} — MetaGest`;
+    renderSearch(app, ctx, { catSlug: route.slug, kind: route.cat.kind ?? "", page: 0, label: route.cat.label });
   } else if (route.name === "search") {
     setActiveNav("");
     renderSearch(app, ctx, { q: route.q, kind: route.kind, page: 0 });
@@ -88,8 +85,24 @@ document.getElementById("searchForm").addEventListener("submit", (e) => {
 document.addEventListener("click", (e) => {
   const a = e.target.closest("a[data-link]");
   if (!a) return;
+  // Si el enlace es la cabecera de un desplegable, el primer toque/clic abre
+  // el submenú y NO navega; los enlaces del submenú navegan con normalidad.
+  const drop = a.closest(".drop");
+  if (drop && a.classList.contains("drop-toggle")) {
+    const estabaAbierto = drop.classList.contains("open");
+    document.querySelectorAll(".drop.open").forEach((d) => d.classList.remove("open"));
+    if (!estabaAbierto) {
+      drop.classList.add("open");
+      e.preventDefault();
+      return;
+    }
+  }
+  if (!drop) document.querySelectorAll(".drop.open").forEach((d) => d.classList.remove("open"));
   e.preventDefault();
   navigate(a.getAttribute("href"));
+});
+document.addEventListener("click", (e) => {
+  if (!e.target.closest(".drop")) document.querySelectorAll(".drop.open").forEach((d) => d.classList.remove("open"));
 });
 window.addEventListener("popstate", render);
 
