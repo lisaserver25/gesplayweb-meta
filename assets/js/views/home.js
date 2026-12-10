@@ -1,6 +1,6 @@
 // MetaGest — vista de inicio (billboard rotatorio + bento en vivo + filas)
-import { listTitle, estrenos, porGenero, porDecada, porKind, ensureTitle } from "../api.js?v=16";
-import { esc, titleCard, bindCards, rowSection, backdropCard, rankCard, addRowArrows, IMG, yearOf, scoreRing } from "../ui.js?v=16";
+import { listTitle, estrenos, porGenero, porDecada, porKind, ensureTitle } from "../api.js?v=17";
+import { esc, titleCard, bindCards, rowSection, backdropCard, rankCard, addRowArrows, IMG, yearOf, scoreRing } from "../ui.js?v=17";
 
 export async function renderHome(app, ctx) {
   app.innerHTML = `
@@ -130,7 +130,7 @@ export async function renderHome(app, ctx) {
   // ---- filas ----
   const colPelis = [
     { t: "Top 10 películas", sub: "La elite según las notas", html: ratedM.slice(0, 10).map((r, i) => rankCard(r, i + 1)).join("") },
-    { t: "Estrenos en cines", sub: "Lo último que ha llegado a las salas", html: (estrenosPelis ?? []).map(backdropCard).join("") },
+    { t: "Estrenos en cines", sub: "Lo último que ha llegado a las salas", html: (estrenosPelis ?? []).map(titleCard).join("") },
     { t: "Mejor valoradas", sub: "Las notas más altas del catálogo", html: ratedM.slice(10, 28).map(titleCard).join("") },
     { t: "Acción y aventura", sub: "Adrenalina de principio a fin", html: (accionM ?? []).map(titleCard).join("") },
     { t: "Para descubrir", sub: "Una selección aleatoria en cada visita", html: shuffle(randMPool).slice(0, 18).map(titleCard).join("") },
@@ -144,15 +144,6 @@ export async function renderHome(app, ctx) {
   ];
   $("#railsPelis").innerHTML = colPelis.map((s) => rowSection(s.t, s.sub, s.html)).join("");
   $("#railsSeries").innerHTML = colSeries.map((s) => rowSection(s.t, s.sub, s.html)).join("");
-  requestAnimationFrame(() => {
-    try {
-      const dbg = [];
-      $$("#dosCol .cards.scroll").forEach((row, i) => {
-        [...row.children].forEach((c) => dbg.push(`${i}:${(c.querySelector(".card-title")?.textContent || "?").slice(0, 12)}|${Math.round(c.offsetWidth)}x${Math.round(c.offsetHeight)}|no=${!!c.querySelector(".noimg")}|ar=${getComputedStyle(c).aspectRatio}`));
-      });
-      document.title = dbg.join(";");
-    } catch (e) { document.title = "ERR:" + e.message; }
-  });
   $$("#dosCol .row-section").forEach((sec) => {
     bindCards(sec, ctx.goTitle, ctx.goPerson);
     addRowArrows(sec);
