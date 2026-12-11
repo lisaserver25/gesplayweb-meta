@@ -1,7 +1,7 @@
 // MetaGest — vista de búsqueda / catálogo / categoría
-import { rest, restQs, searchTitle, listCategory, ensureSearch } from "../api.js?v=23";
-import { esc, titleCard, bindCards } from "../ui.js?v=23";
-import { catBySlug } from "../categories.js?v=23";
+import { rest, restQs, searchTitle, listCategory, ensureSearch } from "../api.js?v=25";
+import { esc, titleCard, bindCards } from "../ui.js?v=25";
+import { catBySlug } from "../categories.js?v=25";
 
 // Categorías que aparecen como chips sobre el catálogo
 const CHIPS = ["documentales", "infantiles", "anime", "programas-tv"];

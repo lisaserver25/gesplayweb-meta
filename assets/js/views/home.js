@@ -1,8 +1,8 @@
 // MetaGest — vista de inicio (billboard rotatorio + bento en vivo + filas)
 const apiBase = "https://yryfhofkzlqrsscjjxlp.supabase.co";
 const pubHeaders = () => { const K = "sb_publishable_jpIsfI0oKCQzBbGw0r1QSg_g23LggWL"; return { apikey: K, Authorization: `Bearer ${K}` }; };
-import { listTitle, estrenos, porGenero, porDecada, porKind, ensureTitle, proximosEstrenos, colecciones, coleccionPosters, coleccionLogo, rest } from "../api.js?v=23";
-import { esc, titleCard, bindCards, rowSection, backdropCard, rankCard, addRowArrows, IMG, yearOf, scoreRing } from "../ui.js?v=23";
+import { listTitle, estrenos, porGenero, porDecada, porKind, ensureTitle, proximosEstrenos, colecciones, coleccionPosters, coleccionLogo, rest } from "../api.js?v=25";
+import { esc, titleCard, bindCards, rowSection, backdropCard, rankCard, addRowArrows, IMG, yearOf, scoreRing } from "../ui.js?v=25";
 
 export async function renderHome(app, ctx) {
   app.innerHTML = `

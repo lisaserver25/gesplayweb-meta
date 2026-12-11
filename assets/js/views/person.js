@@ -1,6 +1,6 @@
 // MetaGest — vista de persona (biografía + filmografía)
-import { getPerson, ensurePerson } from "../api.js?v=23";
-import { esc, IMG, titleCard, bindCards } from "../ui.js?v=23";
+import { getPerson, ensurePerson } from "../api.js?v=25";
+import { esc, IMG, titleCard, bindCards } from "../ui.js?v=25";
 
 const $ = (sel, root = document) => root.querySelector(sel);
 

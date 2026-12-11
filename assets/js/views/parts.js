@@ -1,5 +1,5 @@
 // MetaGest — render de tiras de personas (reparto)
-import { esc, IMG } from "../ui.js?v=23";
+import { esc, IMG } from "../ui.js?v=25";
 
 export function renderPersonStrip(root, cast, ctx) {
   if (!root) return;
