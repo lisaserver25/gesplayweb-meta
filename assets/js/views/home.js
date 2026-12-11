@@ -1,8 +1,8 @@
 // MetaGest — vista de inicio (billboard rotatorio + bento en vivo + filas)
 const apiBase = "https://yryfhofkzlqrsscjjxlp.supabase.co";
 const pubHeaders = () => { const K = "sb_publishable_jpIsfI0oKCQzBbGw0r1QSg_g23LggWL"; return { apikey: K, Authorization: `Bearer ${K}` }; };
-import { listTitle, estrenos, porGenero, porDecada, porKind, ensureTitle, proximosEstrenos, colecciones, coleccionPosters, coleccionLogo, rest } from "../api.js?v=25";
-import { esc, titleCard, bindCards, rowSection, backdropCard, rankCard, addRowArrows, IMG, yearOf, scoreRing } from "../ui.js?v=25";
+import { listTitle, estrenos, porGenero, porDecada, porKind, ensureTitle, proximosEstrenos, colecciones, coleccionPosters, coleccionLogo, rest } from "../api.js?v=24";
+import { esc, titleCard, bindCards, rowSection, backdropCard, rankCard, addRowArrows, IMG, yearOf, scoreRing } from "../ui.js?v=24";
 
 export async function renderHome(app, ctx) {
   app.innerHTML = `
@@ -71,7 +71,8 @@ export async function renderHome(app, ctx) {
   const randSPool = (randS ?? []).filter((r) => r.kind === "series");
 
   // ---- billboard rotatorio ----
-  const pool = (ratedTodas ?? []).filter((r) => r.backdrop_path && r.poster_path).slice(0, 8);
+  // 5 titulares aleatorios de un pool amplio: nunca se repite la misma tanda
+  const pool = shuffle((ratedTodas ?? []).filter((r) => r.backdrop_path && r.poster_path)).slice(0, 5);
   const capas = $$("#hero .hero-bg");
   let capaActiva = 0, actual = 0, timer = null;
 
@@ -117,6 +118,14 @@ export async function renderHome(app, ctx) {
       dotsCont.appendChild(d);
     });
     heroApi.arranca();
+      // flechas para ver los otros titulares
+      const arrows = document.createElement("div");
+      arrows.className = "hero-arrows";
+      arrows.innerHTML = `<button class="harrow harrow-prev" aria-label="Titular anterior">‹</button><button class="harrow harrow-next" aria-label="Titular siguiente">›</button>`;
+      hero.appendChild(arrows);
+      const paso = (dir) => heroApi.reset((actual + dir + pool.length) % pool.length);
+      arrows.querySelector(".harrow-prev").addEventListener("click", (e) => { e.stopPropagation(); heroApi.para(); paso(-1); });
+      arrows.querySelector(".harrow-next").addEventListener("click", (e) => { e.stopPropagation(); heroApi.para(); paso(1); });
     $("#hero").addEventListener("mouseenter", () => heroApi.para());
     $("#hero").addEventListener("mouseleave", () => heroApi.arranca());
     $("#heroExplora").onclick = () => { history.pushState({}, "", "/peliculas"); window.dispatchEvent(new PopStateEvent("popstate")); };
