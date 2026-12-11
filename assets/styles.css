@@ -1487,3 +1487,49 @@ body[data-theme="light"] .footer { background: var(--panel); }
 body[data-theme="light"] .catbar { background: linear-gradient(rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.35)); }
 body[data-theme="light"] .mainnav a:hover { background: rgba(9, 37, 64, 0.06); }
 body[data-theme="light"] .rating, body[data-theme="light"] .score { border: 1px solid rgba(18, 42, 64, 0.12); }
+
+/* ============ cabecera compacta + nav centrada (v22) ============ */
+
+.topbar-inner {
+  height: 64px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 18px;
+}
+.brand-logo { height: 52px; }
+.brand-mark { width: 42px; }
+.searchbox {
+  justify-self: end;
+  margin-left: auto;
+  max-width: 420px;
+  padding: 6px 14px;
+}
+.mainnav { justify-self: center; display: flex; align-items: center; gap: 2px; flex-wrap: nowrap; }
+.mainnav a { padding: 8px 12px; font-size: 13px; }
+.theme-toggle { width: 30px; height: 30px; font-size: 13px; margin-left: 6px; }
+
+@media (max-width: 900px) {
+  .topbar-inner {
+    height: auto;
+    display: flex;
+    flex-wrap: wrap;
+    padding: 8px 12px;
+    gap: 10px;
+    align-items: center;
+    grid-template-columns: none;
+  }
+  .brand { margin-right: auto; }
+  .brand-logo { height: 44px; }
+  .mainnav { order: 2; flex: 1 1 100%; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; }
+  .mainnav::-webkit-scrollbar { display: none; }
+  .searchbox { order: 3; flex: 1 1 100%; }
+  .theme-toggle { order: 4; }
+  .drop-menu { position: fixed; left: 0; right: 0; top: 0; width: 100%; border-radius: 0 0 16px 16px; padding-top: 12px; }
+}
+@media (max-width: 480px) {
+  .brand-logo { height: 38px; }
+  .hero-inner { padding: 14px; }
+  .hero h1, .dh-title { font-size: 22px; }
+  .hero-poster { display: none; }
+}

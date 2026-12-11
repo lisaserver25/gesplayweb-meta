@@ -1,10 +1,10 @@
 // MetaGest — router + arranque
-import { renderHome } from "./views/home.js?v=21";
-import { renderSearch } from "./views/search.js?v=21";
-import { renderDetail } from "./views/detail.js?v=21";
-import { renderPerson } from "./views/person.js?v=21";
-import { renderColeccion } from "./views/coleccion.js?v=21";
-import { catBySlug, LEGACY } from "./categories.js?v=21";
+import { renderHome } from "./views/home.js?v=22";
+import { renderSearch } from "./views/search.js?v=22";
+import { renderDetail } from "./views/detail.js?v=22";
+import { renderPerson } from "./views/person.js?v=22";
+import { renderColeccion } from "./views/coleccion.js?v=22";
+import { catBySlug, LEGACY } from "./categories.js?v=22";
 
 const app = document.getElementById("app");
 // Tema claro/oscuro (por defecto oscuro; se recuerda la elección)
