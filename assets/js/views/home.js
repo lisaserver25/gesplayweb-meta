@@ -1,16 +1,24 @@
 // MetaGest — vista de inicio (billboard rotatorio + bento en vivo + filas)
-import { listTitle, estrenos, porGenero, porDecada, porKind, ensureTitle, proximosEstrenos, colecciones } from "../api.js?v=22";
-import { esc, titleCard, bindCards, rowSection, backdropCard, rankCard, addRowArrows, IMG, yearOf, scoreRing } from "../ui.js?v=22";
+import { listTitle, estrenos, porGenero, porDecada, porKind, ensureTitle, proximosEstrenos, colecciones } from "../api.js?v=23";
+import { esc, titleCard, bindCards, rowSection, backdropCard, rankCard, addRowArrows, IMG, yearOf, scoreRing } from "../ui.js?v=23";
 
 export async function renderHome(app, ctx) {
   app.innerHTML = `
+    <section class="intro-strip">
+      <img src="/assets/img/logometa.png" alt="MetaGest" class="intro-logo">
+      <div class="intro-txt">
+        <h2>Bienvenido a <b>MetaGest</b></h2>
+        <p>La base de datos pública de <b>películas y series</b> en español de la red GestPlay.
+        Busca cualquier título y descubre su <b>ficha completa</b>: reparto, equipo, tráiler,
+        temporadas, colecciones y recomendaciones para tu próxima maratón.</p>
+      </div>
+    </section>
     <div id="hero" class="hero">
       <div class="hero-bg" data-cap="a"></div>
       <div class="hero-bg" data-cap="b"></div>
       <div class="hero-fade"></div>
       <div class="hero-inner">
         <div class="hero-info">
-          <img src="/assets/img/logometa.png" alt="MetaGest" class="hero-logo">
           <span class="kicker">Tendencia ahora en MetaGest</span>
           <h1 id="heroTitle"></h1>
           <div class="hero-meta" id="heroMeta"></div>

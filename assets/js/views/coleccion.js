@@ -1,6 +1,6 @@
 // MetaGest — vista de colección/saga (todas sus películas ordenadas por año)
-import { coleccionTitulos } from "../api.js?v=22";
-import { esc, yearOf, scoreRing, titleCard, bindCards } from "../ui.js?v=22";
+import { coleccionTitulos } from "../api.js?v=23";
+import { esc, yearOf, scoreRing, titleCard, bindCards } from "../ui.js?v=23";
 
 const $ = (sel, root = document) => root.querySelector(sel);
 
