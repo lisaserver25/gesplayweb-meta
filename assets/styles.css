@@ -1595,3 +1595,70 @@ body[data-theme="light"] .intro-txt p b { color: #198155; }
   .intro-txt h2 { font-size: 16.5px; }
   .intro-txt p { font-size: 12.5px; }
 }
+
+/* ============ intro v3: centrado, logo protagonista + detalles ============ */
+
+.intro-strip {
+  margin: 12px auto 0;
+  padding: clamp(16px, 2.4vw, 30px) clamp(16px, 3vw, 34px) clamp(18px, 2.4vw, 30px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 6px;
+  border-radius: 18px;
+  background:
+    radial-gradient(700px 240px at 50% -30%, rgba(1, 180, 228, 0.14), transparent 70%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.03), transparent),
+    var(--surface);
+  border: 1px solid var(--line);
+  position: relative;
+  z-index: 2;
+}
+.intro-logo {
+  width: clamp(170px, 19vw, 230px);
+  animation: introFloat 5.2s ease-in-out infinite, introGlow 3.4s ease-in-out infinite alternate;
+  margin-bottom: 2px;
+}
+.intro-strip h2 { font-size: clamp(19px, 2.2vw, 24px); font-weight: 800; margin: 2px 0 0; }
+.intro-strip h2 b {
+  color: var(--brand2);
+  background: none;
+  -webkit-background-clip: initial;
+  background-clip: initial;
+  -webkit-text-fill-color: currentColor;
+}
+.intro-sub {
+  margin: 4px 0 0;
+  max-width: 640px;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+.intro-feats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 14px;
+  margin-top: 10px;
+}
+.intro-feats span {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+  background: rgba(144, 206, 161, 0.10);
+  border: 1px solid rgba(144, 206, 161, 0.22);
+  border-radius: 999px;
+  padding: 4px 12px;
+}
+body[data-theme="light"] .intro-feats span { background: rgba(25, 129, 85, 0.08); border-color: rgba(25, 129, 85, 0.25); color: #198155; }
+body[data-theme="light"] .intro-strip { background:
+  radial-gradient(700px 240px at 50% -30%, rgba(1, 180, 228, 0.12), transparent 70%),
+  linear-gradient(180deg, #ffffff, rgba(255, 255, 255, 0.4)), var(--surface); }
+body[data-theme="light"] .intro-sub { color: #3d5875; }
+@media (max-width: 560px) {
+  .intro-logo { width: 132px; }
+  .intro-strip h2 { font-size: 17px; }
+  .intro-feats span { font-size: 11px; padding: 3px 10px; }
+}

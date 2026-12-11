@@ -6,11 +6,16 @@ export async function renderHome(app, ctx) {
   app.innerHTML = `
     <section class="intro-strip">
       <img src="/assets/img/logometa.png" alt="MetaGest" class="intro-logo">
-      <div class="intro-txt">
-        <h2>Bienvenido a <b>MetaGest</b></h2>
-        <p>La base de datos pública de <b>películas y series</b> en español de la red GestPlay.
-        Busca cualquier título y descubre su <b>ficha completa</b>: reparto, equipo, tráiler,
-        temporadas, colecciones y recomendaciones para tu próxima maratón.</p>
+      <h2>Bienvenido a <b>MetaGest</b></h2>
+      <p class="intro-sub">La base de datos pública de películas y series en español de la red GestPlay:
+      busca cualquier título y descubre su ficha completa para tu próxima maratón.</p>
+      <div class="intro-feats">
+        <span>✓ Fichas completas en español</span>
+        <span>✓ Reparto y equipo</span>
+        <span>✓ Tráilers</span>
+        <span>✓ Colecciones y sagas</span>
+        <span>✓ Categorías y géneros</span>
+        <span>✓ Modo claro y oscuro</span>
       </div>
     </section>
     <div id="hero" class="hero">
