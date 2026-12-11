@@ -40,7 +40,8 @@ export async function renderHome(app, ctx) {
         <div class="hero-poster" id="heroPoster"></div>
       </div>
       <div class="hero-dots" id="heroDots"></div>
-    </div>
+      </div>
+    </section>
     <div class="mq-zone">
       <div class="mq-head"><img src="/assets/img/logometa.png" alt="" class="mq-mark"><span class="kicker">Películas — estrenos y novedades</span></div>
       <div class="mq" id="mqP"><div class="mq-track" id="mqTrackP"></div></div>
