@@ -1,6 +1,6 @@
 // MetaGest — router + arranque
 import { renderHome } from "./views/home.js?v=19";
-import { renderSearch } from "./views/search.js?v=19";
+import { renderSearch } from "./views/search.js?v=20";
 import { renderDetail } from "./views/detail.js?v=19";
 import { renderPerson } from "./views/person.js?v=19";
 import { catBySlug, LEGACY } from "./categories.js?v=19";

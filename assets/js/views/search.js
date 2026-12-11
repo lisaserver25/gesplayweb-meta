@@ -1,7 +1,10 @@
 // MetaGest — vista de búsqueda / catálogo / categoría
 import { rest, restQs, searchTitle, listCategory } from "../api.js?v=19";
 import { esc, titleCard, bindCards } from "../ui.js?v=19";
-import { CATEGORIES } from "./categories.js?v=19";
+import { catBySlug } from "../categories.js?v=19";
+
+// Categorías que aparecen como chips sobre el catálogo
+const CHIPS = ["documentales", "infantiles", "anime", "programas-tv"];
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
@@ -9,7 +12,7 @@ const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 // opts: { q, kind, catSlug, page, label }
 export function renderSearch(app, ctx, opts = {}) {
   const { q = "", kind = "", page = 0 } = opts;
-  const cat = opts.catSlug ? CATEGORIES.find((c) => c.slug === opts.catSlug) ?? null : null;
+  const cat = opts.catSlug ? catBySlug(opts.catSlug) ?? null : null;
   const isCatalog = (!q || q === "*") && cat === null;
   const label = opts.label || (cat ? cat.label : (isCatalog ? "Catálogo" : (q === "*" ? "Catálogo" : `Resultados para «${esc(q)}»`)));
 
@@ -18,8 +21,10 @@ export function renderSearch(app, ctx, opts = {}) {
     <div class="search-meta">
       <div class="chips" id="catChips">
         <button data-cat="" ${cat === null ? 'class="active"' : ""}>Todo</button>
-        ${CATEGORIES.filter((c) => ["documentales", "infantiles", "anime", "programas-tv"].includes(c.slug)).map((c) => `
-          <button data-cat="${esc(c.slug)}" ${cat?.slug === c.slug ? 'class="active"' : ""}>${esc(c.label)}</button>`).join("")}
+        ${CHIPS.map((slug) => {
+          const c = catBySlug(slug);
+          return c ? `<button data-cat="${esc(c.slug)}" ${cat?.slug === c.slug ? 'class="active"' : ""}>${esc(c.label)}</button>` : "";
+        }).join("")}
       </div>
       <div class="chips" id="kindChips">
         <button data-k="" ${kind === "" ? 'class="active"' : ""}>Todo</button>
