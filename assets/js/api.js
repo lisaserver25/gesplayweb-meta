@@ -97,6 +97,19 @@ export async function ensureTitle(kind, id) {
   return { base: j.base ?? null, payload: j.payload ?? {} };
 }
 
+// Búsqueda en los agentes (TMDB) cuando MetaGest no tiene el título:
+// incorpora los resultados a la caché y los devuelve.
+export async function ensureSearch(q, kind = null) {
+  const res = await fetch(`${SUPABASE_URL}/functions/v1/metagest-api/ensure/search?q=${encodeURIComponent(q)}${kind ? "&kind=" + kind : ""}`);
+  if (!res.ok) return [];
+  const j = await res.json();
+  return (j.results ?? []).map((r) => ({
+    kind: r.kind, tmdb_id: r.id, title: r.title, year: r.year,
+    poster_path: r.poster_path, vote_average: r.vote_average,
+    vote_count: r.vote_count, overview_es: r.overview_es,
+  }));
+}
+
 export async function ensurePerson(id) {
   const res = await fetch(`${SUPABASE_URL}/functions/v1/metagest-api/ensure/person/${id}`);
   if (!res.ok) return null;

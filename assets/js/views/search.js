@@ -1,5 +1,5 @@
 // MetaGest — vista de búsqueda / catálogo / categoría
-import { rest, restQs, searchTitle, listCategory } from "../api.js?v=23";
+import { rest, restQs, searchTitle, listCategory, ensureSearch } from "../api.js?v=23";
 import { esc, titleCard, bindCards } from "../ui.js?v=23";
 import { catBySlug } from "../categories.js?v=23";
 
@@ -57,21 +57,31 @@ export function renderSearch(app, ctx, opts = {}) {
     return searchTitle(state.q, state.kind || null, state.page, limit);
   }
 
+  // MetaGest primero; si no está, los agentes (TMDB) lo incorporan en vivo.
   async function load(reset) {
     if (state.loading) return;
     state.loading = true;
     moreBtn.hidden = true;
     if (reset) holder.innerHTML = `<div class="loading">Cargando…</div>`;
     try {
-      const rows = await fetchRows();
+      let rows = await fetchRows();
+      let deAgentes = false;
+      if (reset && !isCatalog && !state.cat && rows.length === 0) {
+        holder.innerHTML = `<div class="loading">No estaba en MetaGest — buscando en los agentes…</div>`;
+        rows = await ensureSearch(state.q, state.kind || null);
+        deAgentes = true;
+      }
       if (reset) {
-        holder.innerHTML = rows.length ? "" : `<div class="loading">${isCatalog || state.cat ? "El catálogo está vacío." : `Sin resultados para «${esc(q)}».`}</div>`;
+        holder.innerHTML = rows.length ? "" : `<div class="loading">Sin resultados para «${esc(q)}».</div>`;
       }
       holder.insertAdjacentHTML("beforeend", rows.map(titleCard).join(""));
       bindCards(holder, ctx.goTitle, ctx.goPerson);
-      state.hasMore = rows.length >= 48;
+      if (deAgentes && rows.length) {
+        holder.insertAdjacentHTML("afterbegin", `<div class="loading" style="grid-column:1/-1">Nuevos en MetaGest, traídos de TMDB — abre su ficha para completarla</div>`);
+      }
+      state.hasMore = !deAgentes && rows.length >= 48;
       moreBtn.hidden = !state.hasMore;
-      info.textContent = `Página ${state.page + 1}`;
+      info.textContent = rows.length ? `Página ${state.page + 1}` : "";
     } catch (e) {
       if (reset) holder.innerHTML = `<div class="loading">Error: ${esc(e.message)}</div>`;
       else {
