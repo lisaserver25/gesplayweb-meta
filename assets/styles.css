@@ -1836,3 +1836,18 @@ body[data-theme="light"] .intro-sub { color: #3d5875; }
   .colcard .col-brand .col-logo { max-height: 38%; }
   .colcard .card-body { padding: 26px 12px 12px; }
 }
+
+/* ============ intro compacta ============ */
+
+.intro-strip { margin: 6px auto 0; padding: 8px clamp(14px, 3vw, 28px) 10px; gap: 0; border-radius: 14px; }
+.intro-logo { width: 88px; margin-bottom: 0; }
+.intro-strip h2 { font-size: 15px; margin: 6px 0 0; }
+.intro-sub { font-size: 12.5px; margin-top: 3px; max-width: 620px; }
+.intro-feats { margin-top: 9px; gap: 4px 10px; }
+.intro-feats span { font-size: 11px; padding: 3px 11px; }
+@media (max-width: 560px) {
+  .intro-logo { width: 66px; }
+  .intro-strip h2 { font-size: 13.5px; }
+  .intro-sub { font-size: 12px; max-width: 480px; }
+  .intro-feats span { font-size: 10px; padding: 2px 8px; }
+}
