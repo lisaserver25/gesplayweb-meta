@@ -1,6 +1,6 @@
 // MetaGest — vista de inicio (billboard rotatorio + bento en vivo + filas)
-import { listTitle, estrenos, porGenero, porDecada, porKind, ensureTitle } from "../api.js?v=19";
-import { esc, titleCard, bindCards, rowSection, backdropCard, rankCard, addRowArrows, IMG, yearOf, scoreRing } from "../ui.js?v=19";
+import { listTitle, estrenos, porGenero, porDecada, porKind, ensureTitle, proximosEstrenos, colecciones } from "../api.js?v=21";
+import { esc, titleCard, bindCards, rowSection, backdropCard, rankCard, addRowArrows, IMG, yearOf, scoreRing } from "../ui.js?v=21";
 
 export async function renderHome(app, ctx) {
   app.innerHTML = `
@@ -148,6 +148,44 @@ export async function renderHome(app, ctx) {
     bindCards(sec, ctx.goTitle, ctx.goPerson);
     addRowArrows(sec);
   });
+
+  // ---- próximos estrenos en España + colecciones y sagas ----
+  try {
+    const prox = await proximosEstrenos(18);
+    if (prox.length) {
+      app.insertAdjacentHTML("beforeend", rowSection("Próximos estrenos en España", "Fechas de estreno confirmadas en nuestro país", prox.map(titleCard).join("")));
+      const sec = app.lastElementChild;
+      bindCards(sec, ctx.goTitle, ctx.goPerson);
+      addRowArrows(sec);
+    }
+  } catch {}
+  try {
+    const cols = await colecciones(14);
+    if (cols.length) {
+      const cards = cols.map((c) => `
+        <article class="card" data-col="${esc(c.collection_id)}">
+          <div class="poster" style="display:flex;align-items:center;justify-content:center;aspect-ratio:16/9;background:linear-gradient(140deg, var(--panel2), #1a3a5c)">
+            <div style="text-align:center;padding:8px">
+              <div style="font-weight:900;font-size:30px;color:var(--cyan)">${esc(c.titulos)}</div>
+              <div style="color:var(--muted);font-size:11px">TÍTULOS</div>
+              ${c.nota_media ? `<div style="color:var(--amber);font-size:12px;margin-top:4px">★ ${esc(String(c.nota_media))} media</div>` : ""}
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-title">${esc(c.nombre)}</div>
+            <div class="card-sub">${c.desde ? esc(String(c.desde)) : ""}${c.hasta && c.hasta !== c.desde ? " — " + esc(String(c.hasta)) : ""}</div>
+          </div>
+        </article>`).join("");
+      app.insertAdjacentHTML("beforeend", `
+        <section class="row-section">
+          <div class="row-head"><h2>Colecciones y sagas</h2><p class="muted" style="margin:2px 0 0;font-size:13px">Maratones por orden de estreno</p></div>
+          <div class="cards">${cards}</div>
+        </section>`);
+      app.querySelectorAll("[data-col]").forEach((el) => {
+        el.addEventListener("click", () => ctx.go(`/coleccion/${el.dataset.col}`));
+      });
+    }
+  } catch {}
 
   // ---- cabeceras con tráiler aleatorio (no bloquea el render de las filas) ----
   montaTrailerCol("railsPelis", "Películas", (randMPool.length ? randMPool : ratedM).filter((r) => r.backdrop_path || r.poster_path));

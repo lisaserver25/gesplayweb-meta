@@ -1,7 +1,7 @@
 // MetaGest — vista de ficha completa (página completa, sin modales)
-import { getTitle, getPayload, ensureTitle } from "../api.js?v=19";
-import { esc, IMG, yearOf, scoreRing, scoreOf, bindCards } from "../ui.js?v=19";
-import { renderPersonStrip } from "./parts.js?v=19";
+import { getTitle, getPayload, ensureTitle } from "../api.js?v=21";
+import { esc, IMG, yearOf, scoreRing, scoreOf, bindCards } from "../ui.js?v=21";
+import { renderPersonStrip } from "./parts.js?v=21";
 
 const KIND_ES = { movie: "Película", series: "Serie" };
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -77,9 +77,15 @@ export async function renderDetail(app, ctx, kind, id) {
           ${p.status ? `<div class="fact"><h4>Estado</h4><div>${esc(statusEs(p.status))}</div></div>` : ""}
           ${Array.isArray(b.genres) && b.genres.length ? `<div class="fact"><h4>Géneros</h4><div>${esc(b.genres.join(", "))}</div></div>` : ""}
           ${Array.isArray(p.countries_names) && p.countries_names.length ? `<div class="fact"><h4>País</h4><div>${esc(p.countries_names.join(", "))}</div></div>` : ""}
-          ${b.fecha_estreno_es ? `<div class="fact"><h4>Estreno en España</h4><div>${esc(fmtFecha(b.fecha_estreno_es))}</div></div>` : ""}
-          ${b.collection_name ? `<div class="fact"><h4>Colección</h4><div>${esc(b.collection_name)}</div></div>` : ""}
-          <div class="fact"><h4>Fuente</h4><div>MetaGest · <a href="https://www.themoviedb.org/${kind === "movie" ? "movie/" : "tv/"}${esc(id)}" target="_blank" rel="noopener">TMDB</a></div></div>
+        ${b.fecha_estreno_es ? `<div class="fact"><h4>Estreno en España</h4><div>${esc(fmtFecha(b.fecha_estreno_es))}</div></div>` : ""}
+        ${p.budget ? `<div class="fact"><h4>Presupuesto</h4><div>${esc(fmtDinero(p.budget))}</div></div>` : ""}
+        ${p.revenue ? `<div class="fact"><h4>Recaudación</h4><div>${esc(fmtDinero(p.revenue))}</div></div>` : ""}
+        ${p.original_language ? `<div class="fact"><h4>Idioma original</h4><div>${esc(idiomaEs(p.original_language))}</div></div>` : ""}
+        ${p.num_episodes != null ? `<div class="fact"><h4>Episodios</h4><div>${esc(String(p.num_episodes))}${p.num_seasons != null ? ` en ${esc(String(p.num_seasons))} temporada${p.num_seasons === 1 ? "" : "s"}` : ""}</div></div>` : ""}
+        ${p.next_ep ? `<div class="fact"><h4>Próximo episodio</h4><div>${esc(p.next_ep.name || `Episodio ${p.next_ep.n ?? ""}`)}${p.next_ep.air ? `<br><span class="muted">${esc(fmtFecha(p.next_ep.air))}</span>` : ""}</div></div>` : ""}
+        ${p.homepage ? `<div class="fact"><h4>Página web</h4><div><a href="${esc(p.homepage)}" target="_blank" rel="noopener">Web oficial</a></div></div>` : ""}
+        ${b.collection_id ? `<div class="fact"><h4>Colección</h4><div><a href="/coleccion/${esc(b.collection_id)}" data-link>${esc(b.collection_name ?? "Ver colección")}</a></div></div>` : ""}
+        <div class="fact"><h4>Fuente</h4><div>MetaGest · <a href="https://www.themoviedb.org/${kind === "movie" ? "movie/" : "tv/"}${esc(id)}" target="_blank" rel="noopener">TMDB</a></div></div>
         </div>
       </aside>
     </section>`;
@@ -118,4 +124,16 @@ function statusEs(s) {
 function fmtFecha(iso) {
   const d = new Date(iso);
   return isNaN(d) ? iso : d.toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" });
+}
+
+function fmtDinero(n) {
+  const v = Number(n);
+  if (!Number.isFinite(v) || v <= 0) return "";
+  if (v >= 1e9) return `$${(v / 1e9).toFixed(1)} mil millones`;
+  if (v >= 1e6) return `$${(v / 1e6).toFixed(1)} millones`;
+  return `$${v.toLocaleString("es-ES")}`;
+}
+
+function idiomaEs(cod) {
+  return { en: "Inglés", es: "Español", ja: "Japonés", fr: "Francés", de: "Alemán", it: "Italiano", ko: "Coreano", zh: "Chino", pt: "Portugués", ru: "Ruso", hi: "Hindi", sv: "Sueco", no: "Noruego", da: "Danés", fi: "Finés", nl: "Neerlandés", pl: "Polaco", th: "Tailandés", tr: "Turco", ar: "Árabe", he: "Hebreo", ko: "Coreano" }[cod] ?? cod.toUpperCase();
 }

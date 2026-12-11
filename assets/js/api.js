@@ -103,3 +103,37 @@ export async function ensurePerson(id) {
   const j = await res.json();
   return { persona: j.persona ?? null };
 }
+
+// Colecciones/sagas agregadas (vista metagest_collections)
+export function colecciones(limit = 18) {
+  return restQs(`metagest_collections?select=collection_id,nombre,titulos,nota_media,votos,desde,hasta&order=votos.desc.nullslast&limit=${limit}`);
+}
+
+export function coleccionTitulos(collectionId) {
+  return restQs(`metagest_public?select=*&collection_id=eq.${collectionId}&order=year.asc.nullslast`);
+}
+
+// Próximos estrenos en España (fecha de estreno ES futura)
+export function proximosEstrenos(limit = 18) {
+  const hoy = new Date().toISOString().slice(0, 10);
+  return rest("metagest_public", {
+    select: "*",
+    fecha_estreno_es: `gte.${hoy}`,
+    poster_path: "not.is.null",
+    order: "fecha_estreno_es.asc.nullslast",
+    limit: String(limit),
+  });
+}
+
+// En cines ahora (estreno ES reciente)
+export function enCines(limit = 18) {
+  const hoy = new Date().toISOString().slice(0, 10);
+  const hace90 = new Date(Date.now() - 90 * 864e5).toISOString().slice(0, 10);
+  return rest("metagest_public", {
+    select: "*",
+    and: `(fecha_estreno_es.gte.${hace90},fecha_estreno_es.lte.${hoy})`,
+    poster_path: "not.is.null",
+    order: "fecha_estreno_es.desc.nullslast",
+    limit: String(limit),
+  });
+}

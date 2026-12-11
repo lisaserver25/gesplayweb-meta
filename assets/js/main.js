@@ -1,11 +1,25 @@
 // MetaGest — router + arranque
-import { renderHome } from "./views/home.js?v=19";
-import { renderSearch } from "./views/search.js?v=20";
-import { renderDetail } from "./views/detail.js?v=19";
-import { renderPerson } from "./views/person.js?v=19";
-import { catBySlug, LEGACY } from "./categories.js?v=19";
+import { renderHome } from "./views/home.js?v=21";
+import { renderSearch } from "./views/search.js?v=21";
+import { renderDetail } from "./views/detail.js?v=21";
+import { renderPerson } from "./views/person.js?v=21";
+import { renderColeccion } from "./views/coleccion.js?v=21";
+import { catBySlug, LEGACY } from "./categories.js?v=21";
 
 const app = document.getElementById("app");
+// Tema claro/oscuro (por defecto oscuro; se recuerda la elección)
+function aplicaTema(t) {
+  document.body.dataset.theme = t;
+  const btn = document.getElementById("themeToggle");
+  if (btn) btn.textContent = t === "light" ? "🌙" : "☀️";
+}
+const temaGuardado = localStorage.getItem("metagest-tema");
+aplicaTema(temaGuardado ?? (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"));
+document.getElementById("themeToggle")?.addEventListener("click", () => {
+  const nuevo = document.body.dataset.theme === "light" ? "dark" : "light";
+  localStorage.setItem("metagest-tema", nuevo);
+  aplicaTema(nuevo);
+});
 // Nunca más página en blanco silenciosa: los errores se muestran en pantalla.
 window.addEventListener("error", (e) => {
   const el = document.getElementById("app");
@@ -35,6 +49,7 @@ function parseRoute() {
   if (path === "/search") return { name: "search", q: q ?? "", kind: kindFilter ?? "" };
   if ((m = path.match(/^\/(movie|series)\/(\d+)$/))) return { name: "detail", kind: m[1], id: m[2] };
   if ((m = path.match(/^\/person\/(\d+)$/))) return { name: "person", id: m[1] };
+  if ((m = path.match(/^\/coleccion\/(\d+)$/))) return { name: "coleccion", id: m[1] };
   // Categorías por slug (menús desplegables) + redirecciones de slugs antiguos
   const slug = path.replace(/^\//, "");
   const resolved = catBySlug(slug) ? slug : (LEGACY[slug] ?? null);
@@ -74,6 +89,9 @@ function render() {
   } else if (route.name === "person") {
     setActiveNav("");
     renderPerson(app, ctx, route.id);
+  } else if (route.name === "coleccion") {
+    setActiveNav("");
+    renderColeccion(app, ctx, route.id);
   }
 }
 
