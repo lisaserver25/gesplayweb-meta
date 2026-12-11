@@ -1537,3 +1537,61 @@ body[data-theme="light"] .mq { -webkit-mask-image: none; mask-image: none; }
   .intro-txt p { font-size: 12.5px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 }
 @media (prefers-reduced-motion: reduce) { .intro-logo { animation: none; } }
+
+/* ============ intro v2: logo grande + info destacada, sin corte ============ */
+
+.intro-strip {
+  margin: 14px auto 0;
+  padding: clamp(14px, 2vw, 22px) clamp(16px, 3vw, 34px);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: clamp(20px, 3.5vw, 44px);
+  align-items: center;
+  border-radius: 18px;
+  background:
+    linear-gradient(90deg, rgba(1, 180, 228, 0.10), rgba(144, 206, 161, 0.06) 60%, rgba(255, 255, 255, 0.03)),
+    var(--surface);
+  border: 1px solid var(--line);
+  position: relative;
+  z-index: 2;
+}
+.intro-logo {
+  width: clamp(150px, 16vw, 200px);
+  flex: 0 0 auto;
+  animation: introFloat 5s ease-in-out infinite, introGlow 3.4s ease-in-out infinite alternate;
+}
+.intro-txt {
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--brand2);
+  border-radius: 14px;
+  padding: clamp(12px, 1.6vw, 20px) clamp(16px, 2.2vw, 26px);
+}
+.intro-txt h2 { font-size: 19px; font-weight: 800; margin: 0 0 5px; }
+.intro-txt h2 b {
+  color: var(--brand2);
+  background: none;
+  -webkit-background-clip: initial;
+  background-clip: initial;
+  -webkit-text-fill-color: currentColor;
+}
+.intro-txt p { margin: 0; color: var(--text); font-size: 13.5px; line-height: 1.55; }
+.intro-txt p b { color: var(--brand1); }
+
+/* el hero ya no sube a comerse el bloque intro */
+.intro-strip + .hero, .intro-strip ~ #hero { margin-top: 0; }
+
+body[data-theme="light"] .intro-strip {
+  background: linear-gradient(90deg, rgba(1, 180, 228, 0.08), rgba(144, 206, 161, 0.06) 60%, #fff), var(--surface);
+}
+body[data-theme="light"] .intro-txt { background: rgba(255, 255, 255, 0.75); }
+body[data-theme="light"] .intro-txt h2 b { color: #0092c4; }
+body[data-theme="light"] .intro-txt p { color: #2c4258; }
+body[data-theme="light"] .intro-txt p b { color: #198155; }
+
+@media (max-width: 700px) {
+  .intro-strip { grid-template-columns: 1fr; gap: 12px; justify-items: center; text-align: center; }
+  .intro-logo { width: 120px; }
+  .intro-txt h2 { font-size: 16.5px; }
+  .intro-txt p { font-size: 12.5px; }
+}
