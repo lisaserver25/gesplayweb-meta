@@ -6,21 +6,22 @@ import { esc, titleCard, bindCards, rowSection, backdropCard, rankCard, addRowAr
 
 export async function renderHome(app, ctx) {
   app.innerHTML = `
-    <section class="intro-strip">
-      <img src="/assets/img/logometa.png" alt="MetaGest" class="intro-logo">
-      <h2>Bienvenido a <b>MetaGest</b></h2>
-      <p class="intro-sub">La base de datos pública de películas y series en español de la red GestPlay:
-      busca cualquier título y descubre su ficha completa para tu próxima maratón.</p>
-      <div class="intro-feats">
-        <span>✓ Fichas completas en español</span>
-        <span>✓ Reparto y equipo</span>
-        <span>✓ Tráilers</span>
-        <span>✓ Colecciones y sagas</span>
-        <span>✓ Categorías y géneros</span>
-        <span>✓ Modo claro y oscuro</span>
-      </div>
-    </section>
-    <div id="hero" class="hero">
+    <section class="hero-dos">
+      <aside class="hd-intro">
+        <img src="/assets/img/logometa.png" alt="MetaGest" class="intro-logo">
+        <h2>Bienvenido a <b>MetaGest</b></h2>
+        <p class="intro-sub">La base de datos pública de películas y series en español de la red GestPlay:
+        busca cualquier título y descubre su ficha completa para tu próxima maratón.</p>
+        <div class="intro-feats">
+          <span>✓ Fichas completas en español</span>
+          <span>✓ Reparto y equipo</span>
+          <span>✓ Tráilers</span>
+          <span>✓ Colecciones y sagas</span>
+          <span>✓ Categorías y géneros</span>
+          <span>✓ Modo claro y oscuro</span>
+        </div>
+      </aside>
+      <div id="hero" class="hero hd-hero">
       <div class="hero-bg" data-cap="a"></div>
       <div class="hero-bg" data-cap="b"></div>
       <div class="hero-fade"></div>
