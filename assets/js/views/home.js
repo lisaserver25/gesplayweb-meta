@@ -1,4 +1,6 @@
 // MetaGest — vista de inicio (billboard rotatorio + bento en vivo + filas)
+const apiBase = "https://yryfhofkzlqrsscjjxlp.supabase.co";
+const pubHeaders = () => { const K = "sb_publishable_jpIsfI0oKCQzBbGw0r1QSg_g23LggWL"; return { apikey: K, Authorization: `Bearer ${K}` }; };
 import { listTitle, estrenos, porGenero, porDecada, porKind, ensureTitle, proximosEstrenos, colecciones, coleccionPosters, coleccionLogo, rest } from "../api.js?v=23";
 import { esc, titleCard, bindCards, rowSection, backdropCard, rankCard, addRowArrows, IMG, yearOf, scoreRing } from "../ui.js?v=23";
 
@@ -177,9 +179,12 @@ export async function renderHome(app, ctx) {
     if (cols.length) {
       const cardsHtml = cols.map((c) => `
         <article class="card colcard" data-col="${esc(c.collection_id)}">
-          <div class="poster collage" data-collage="${esc(c.collection_id)}">
-            <div class="collage-grid"><div class="loading">…</div></div>
-            <div class="col-overlay"><span class="col-count">${esc(String(c.titulos))} títulos</span></div>
+          <div class="poster cover" data-cover="${esc(c.collection_id)}">
+            <div class="cover-bg"></div>
+            <div class="cover-fade"></div>
+            <div class="col-brand" data-logo="${esc(c.collection_id)}">
+              <div class="col-count">${esc(String(c.titulos))} <small>títulos</small></div>
+            </div>
           </div>
           <div class="card-body">
             <div class="card-title">${esc(c.nombre.replace(/ - Colección$/i, ""))}</div>
@@ -191,28 +196,25 @@ export async function renderHome(app, ctx) {
           <div class="row-head"><h2>Colecciones y sagas</h2><p class="muted" style="margin:2px 0 0;font-size:13px">Maratones por orden de estreno</p></div>
           <div class="cards scroll" id="colRow">${cardsHtml}</div>
         </section>`);
-      const colRow = $("#colRow");
-      bindCards(colRow, () => {}, () => {});
+      const colRow = document.getElementById("colRow");
       colRow.querySelectorAll("[data-col]").forEach((el) => {
         el.addEventListener("click", () => ctx.go(`/coleccion/${el.dataset.col}`));
       });
-      // rellena collages (2x2 de portadas) y logo de la franquicia
+      // portada (backdrop del título principal) + logo de la franquicia
       (async () => {
         for (const c of cols) {
           try {
-            const posters = await coleccionPosters(c.collection_id, 4);
-            const cell = colRow.querySelector(`[data-collage="${esc(String(c.collection_id))}"] .collage-grid`);
-            if (cell) cell.innerHTML = posters.length
-              ? posters.map((p) => `<img src="${esc(IMG(p.poster_path, "w185"))}" alt="">`).join("")
-              : `<div class="noimg">🎬</div>`;
-            const flagship = await rest("metagest_public", { select: "kind,tmdb_id", collection_id: `eq.${c.collection_id}`, order: "vote_count.desc.nullslast", limit: "1" });
-            if (flagship.length) {
-              const logo = await coleccionLogo(flagship[0].kind, flagship[0].tmdb_id);
-              if (logo) {
-                const overlay = colRow.querySelector(`[data-collage="${esc(String(c.collection_id))}"] .col-overlay`);
-                if (overlay) overlay.innerHTML = `<img class="col-logo" src="https://image.tmdb.org/t/p/w300${esc(logo)}" alt="${esc(c.nombre)}">`;
-              }
-            }
+            const sel = encodeURIComponent("backdrop_path,poster_path,kind,tmdb_id");
+            const top = await (await fetch(`${apiBase}/rest/v1/metagest_public?select=${sel}&collection_id=eq.${c.collection_id}&order=vote_count.desc.nullslast&limit=1`, { headers: pubHeaders() })).json();
+            const f = top?.[0];
+            const card = colRow.querySelector(`[data-cover="${String(c.collection_id)}"]`);
+            if (!card || !f) continue;
+            const bg = IMG(f.backdrop_path, "w780") || IMG(f.poster_path, "w780");
+            if (bg) card.querySelector(".cover-bg").style.backgroundImage = `url('${bg}')`;
+            const logoRow = await (await fetch(`${apiBase}/rest/v1/metagest_titles_payload?select=payload->>logo&kind=eq.${f.kind}&tmdb_id=eq.${f.tmdb_id}&limit=1`, { headers: pubHeaders() })).json();
+            const logo = logoRow?.[0]?.logo;
+            const brand = card.querySelector(".col-brand");
+            if (brand && logo) brand.innerHTML = `<img class="col-logo" src="https://image.tmdb.org/t/p/w300${logo}" alt="${esc(c.nombre)}">`;
           } catch {}
         }
       })();
