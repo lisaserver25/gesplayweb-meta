@@ -1970,3 +1970,26 @@ body[data-theme="light"] .intro-sub { color: #3d5875; }
   .hd-intro .intro-logo { width: 108px; }
   .hd-intro .intro-feats span { font-size: 10.5px; padding: 3px 10px; }
 }
+
+/* ============ intro: compacta, alineada y sin fondos ============ */
+
+.hero-dos { background: none; }
+.hd-intro { background: none; gap: 8px; padding: 14px clamp(12px, 1.6vw, 22px); }
+.hd-intro .intro-logo { width: clamp(120px, 12vw, 150px); margin-bottom: 2px; }
+.hd-intro .intro-feats {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  justify-content: center;
+  align-items: center;
+  gap: 5px 8px;
+  margin-top: 10px;
+}
+.hd-intro .intro-feats span {
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 3px 10px;
+  white-space: nowrap;
+}
+.hd-intro h2 { font-size: 16.5px; }
+.hd-intro .intro-sub { font-size: 12px; max-width: 340px; }
+body[data-theme="light"] .hero-dos, body[data-theme="light"] .hd-intro { background: none; }
