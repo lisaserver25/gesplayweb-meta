@@ -4,6 +4,7 @@ import { renderSearch } from "./views/search.js?v=23";
 import { renderDetail } from "./views/detail.js?v=23";
 import { renderPerson } from "./views/person.js?v=23";
 import { renderColeccion } from "./views/coleccion.js?v=23";
+import { renderLegal } from "./views/legal.js?v=24";
 import { catBySlug, LEGACY } from "./categories.js?v=23";
 
 const app = document.getElementById("app");
@@ -50,6 +51,7 @@ function parseRoute() {
   if ((m = path.match(/^\/(movie|series)\/(\d+)$/))) return { name: "detail", kind: m[1], id: m[2] };
   if ((m = path.match(/^\/person\/(\d+)$/))) return { name: "person", id: m[1] };
   if ((m = path.match(/^\/coleccion\/(\d+)$/))) return { name: "coleccion", id: m[1] };
+  if (path === "/legal") return { name: "legal" };
   // Categorías por slug (menús desplegables) + redirecciones de slugs antiguos
   const slug = path.replace(/^\//, "");
   const resolved = catBySlug(slug) ? slug : (LEGACY[slug] ?? null);
@@ -92,6 +94,9 @@ function render() {
   } else if (route.name === "coleccion") {
     setActiveNav("");
     renderColeccion(app, ctx, route.id);
+  } else if (route.name === "legal") {
+    setActiveNav("");
+    renderLegal(app);
   }
 }
 

@@ -96,6 +96,15 @@ export async function renderDetail(app, ctx, kind, id) {
   renderPersonStrip($("#castStrip"), p.cast ?? [], ctx);
 
   document.title = `${b.title}${yearOf(b.year) ? ` (${yearOf(b.year)})` : ""} — MetaGest`;
+
+  // Logo de la franquicia/estudio en lugar del título de texto
+  if (p.logo) {
+    const tEl = $(".dh-title");
+    if (tEl) {
+      tEl.insertAdjacentHTML("beforebegin", `<img class="col-head-logo dh-logo" src="https://image.tmdb.org/t/p/w500${esc(p.logo)}" alt="${esc(b.title)}">`);
+      tEl.style.display = "none";
+    }
+  }
 }
 
 function titleCardMini(r) {

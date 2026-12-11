@@ -1662,3 +1662,76 @@ body[data-theme="light"] .intro-sub { color: #3d5875; }
   .intro-strip h2 { font-size: 17px; }
   .intro-feats span { font-size: 11px; padding: 3px 10px; }
 }
+
+/* ============ tarjetas de colección con collage y logo ============ */
+
+.colcard .poster.collage { aspect-ratio: 16 / 10; background: var(--surface-2); padding: 0; }
+.colcard .collage-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 2px;
+  width: 100%;
+  height: 100%;
+}
+.colcard .collage-grid img { width: 100%; height: 100%; object-fit: cover; }
+.colcard .collage-grid .noimg { display: flex; align-items: center; justify-content: center; height: 100%; color: #3b5a80; font-size: 22px; }
+.col-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(to top, rgba(3, 6, 12, 0.85) 0%, rgba(3, 6, 12, 0.35) 55%, rgba(3, 6, 12, 0.55) 100%);
+}
+.col-overlay .col-count {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 800;
+  color: #fff;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8);
+}
+.col-overlay .col-logo {
+  max-width: 78%;
+  max-height: 70%;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.85));
+}
+.colcard:hover .col-overlay { background: linear-gradient(to top, rgba(1, 6, 14, 0.92) 0%, rgba(1, 60, 90, 0.4) 55%, rgba(1, 60, 90, 0.45) 100%); }
+.colcard .poster.collage + .col-overlay { position: absolute; }
+
+/* logo de franquicia en la cabecera de /coleccion */
+.col-head-logo {
+  max-height: 130px;
+  max-width: min(420px, 86vw);
+  object-fit: contain;
+  filter: drop-shadow(0 12px 34px rgba(0, 0, 0, 0.8));
+}
+@media (max-width: 560px) {
+  .col-overlay .col-count { font-size: 20px; }
+  .col-head-logo { max-height: 90px; }
+}
+
+/* ============ página legal ============ */
+
+.legal-body {
+  max-width: min(860px, 92vw);
+  margin: 0 auto;
+  padding: 0 clamp(14px, 3vw, 32px) 60px;
+}
+.legal-body h3 {
+  font-size: 16.5px;
+  font-weight: 800;
+  margin: 26px 0 10px;
+  color: var(--brand1);
+}
+.legal-body p {
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text);
+  margin: 0 0 12px;
+}
+.legal-link a { color: var(--muted); text-decoration: underline; }
+.legal-link a:hover { color: var(--brand2); }

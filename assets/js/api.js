@@ -126,6 +126,17 @@ export function coleccionTitulos(collectionId) {
   return restQs(`metagest_public?select=*&collection_id=eq.${collectionId}&order=year.asc.nullslast`);
 }
 
+// Portadas (hasta 4) de una colección para el collage de la tarjeta
+export function coleccionPosters(collectionId, limit = 4) {
+  return restQs(`metagest_public?select=poster_path,title&collection_id=eq.${collectionId}&poster_path=not.is.null&order=vote_count.desc.nullslast&limit=${limit}`);
+}
+
+// Logo de la ficha principal de la colección (payload->logo)
+export async function coleccionLogo(flagshipKind, flagshipId) {
+  const rows = await rest("metagest_titles_payload", { select: "payload->>logo", kind: `eq.${flagshipKind}`, tmdb_id: `eq.${flagshipId}`, limit: "1" });
+  return rows?.[0]?.logo ?? null;
+}
+
 // Próximos estrenos en España (fecha de estreno ES futura)
 export function proximosEstrenos(limit = 18) {
   const hoy = new Date().toISOString().slice(0, 10);

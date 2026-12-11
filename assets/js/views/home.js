@@ -1,5 +1,5 @@
 // MetaGest — vista de inicio (billboard rotatorio + bento en vivo + filas)
-import { listTitle, estrenos, porGenero, porDecada, porKind, ensureTitle, proximosEstrenos, colecciones } from "../api.js?v=23";
+import { listTitle, estrenos, porGenero, porDecada, porKind, ensureTitle, proximosEstrenos, colecciones, coleccionPosters, coleccionLogo, rest } from "../api.js?v=23";
 import { esc, titleCard, bindCards, rowSection, backdropCard, rankCard, addRowArrows, IMG, yearOf, scoreRing } from "../ui.js?v=23";
 
 export async function renderHome(app, ctx) {
@@ -175,28 +175,47 @@ export async function renderHome(app, ctx) {
   try {
     const cols = await colecciones(14);
     if (cols.length) {
-      const cards = cols.map((c) => `
-        <article class="card" data-col="${esc(c.collection_id)}">
-          <div class="poster" style="display:flex;align-items:center;justify-content:center;aspect-ratio:16/9;background:linear-gradient(140deg, var(--panel2), #1a3a5c)">
-            <div style="text-align:center;padding:8px">
-              <div style="font-weight:900;font-size:30px;color:var(--cyan)">${esc(c.titulos)}</div>
-              <div style="color:var(--muted);font-size:11px">TÍTULOS</div>
-              ${c.nota_media ? `<div style="color:var(--amber);font-size:12px;margin-top:4px">★ ${esc(String(c.nota_media))} media</div>` : ""}
-            </div>
+      const cardsHtml = cols.map((c) => `
+        <article class="card colcard" data-col="${esc(c.collection_id)}">
+          <div class="poster collage" data-collage="${esc(c.collection_id)}">
+            <div class="collage-grid"><div class="loading">…</div></div>
+            <div class="col-overlay"><span class="col-count">${esc(String(c.titulos))} títulos</span></div>
           </div>
           <div class="card-body">
-            <div class="card-title">${esc(c.nombre)}</div>
-            <div class="card-sub">${c.desde ? esc(String(c.desde)) : ""}${c.hasta && c.hasta !== c.desde ? " — " + esc(String(c.hasta)) : ""}</div>
+            <div class="card-title">${esc(c.nombre.replace(/ - Colección$/i, ""))}</div>
+            <div class="card-sub">${c.desde ? esc(String(c.desde)) : ""}${c.hasta && c.hasta !== c.desde ? " — " + esc(String(c.hasta)) : ""}${c.nota_media ? " · ★ " + esc(String(c.nota_media)) : ""}</div>
           </div>
         </article>`).join("");
       app.insertAdjacentHTML("beforeend", `
         <section class="row-section">
           <div class="row-head"><h2>Colecciones y sagas</h2><p class="muted" style="margin:2px 0 0;font-size:13px">Maratones por orden de estreno</p></div>
-          <div class="cards">${cards}</div>
+          <div class="cards scroll" id="colRow">${cardsHtml}</div>
         </section>`);
-      app.querySelectorAll("[data-col]").forEach((el) => {
+      const colRow = $("#colRow");
+      bindCards(colRow, () => {}, () => {});
+      colRow.querySelectorAll("[data-col]").forEach((el) => {
         el.addEventListener("click", () => ctx.go(`/coleccion/${el.dataset.col}`));
       });
+      // rellena collages (2x2 de portadas) y logo de la franquicia
+      (async () => {
+        for (const c of cols) {
+          try {
+            const posters = await coleccionPosters(c.collection_id, 4);
+            const cell = colRow.querySelector(`[data-collage="${esc(String(c.collection_id))}"] .collage-grid`);
+            if (cell) cell.innerHTML = posters.length
+              ? posters.map((p) => `<img src="${esc(IMG(p.poster_path, "w185"))}" alt="">`).join("")
+              : `<div class="noimg">🎬</div>`;
+            const flagship = await rest("metagest_public", { select: "kind,tmdb_id", collection_id: `eq.${c.collection_id}`, order: "vote_count.desc.nullslast", limit: "1" });
+            if (flagship.length) {
+              const logo = await coleccionLogo(flagship[0].kind, flagship[0].tmdb_id);
+              if (logo) {
+                const overlay = colRow.querySelector(`[data-collage="${esc(String(c.collection_id))}"] .col-overlay`);
+                if (overlay) overlay.innerHTML = `<img class="col-logo" src="https://image.tmdb.org/t/p/w300${esc(logo)}" alt="${esc(c.nombre)}">`;
+              }
+            }
+          } catch {}
+        }
+      })();
     }
   } catch {}
 
