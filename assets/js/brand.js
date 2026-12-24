@@ -1,6 +1,7 @@
 /* MetaGest — marca dinámica desde Ajustes GestPlay (gp_panel_settings.site_logos).
    Aplica el slot `meta` según el tema activo del sitio (body[data-theme]):
-   favicon y logo de cabecera = cuadrado; logo del pie = horizontal.
+   favicon = clave `favicon` (fallback: cuadrado); logo de cabecera = cuadrado;
+   logo del pie = horizontal.
    Fallback: los assets estáticos del sitio (logometa.png / favicon.png). */
 (function () {
   "use strict";
@@ -12,12 +13,18 @@
     return document.body && document.body.dataset && document.body.dataset.theme === "light" ? "light" : "dark";
   }
 
+  function tipoFavicon(url) {
+    if (/\.svg(\?|#|$)/i.test(url)) return "image/svg+xml";
+    if (/\.ico(\?|#|$)/i.test(url)) return "image/x-icon";
+    return "image/png";
+  }
+
   function aplicar() {
     if (!slots) return;
     var meta = slots.meta || {};
     var cuadrado = meta["square_" + temaActual()] || null;
     var horizontal = meta["horizontal_" + temaActual()] || null;
-    var favicon = cuadrado || null;
+    var favicon = meta.favicon || cuadrado || null;
 
     if (cuadrado) {
       document.querySelectorAll("img.brand-logo").forEach(function (img) {
@@ -31,7 +38,10 @@
     }
     if (favicon) {
       var link = document.querySelector("link[rel='icon']");
-      if (link) link.setAttribute("href", favicon);
+      if (link) {
+        link.setAttribute("href", favicon);
+        link.setAttribute("type", tipoFavicon(favicon));
+      }
     }
   }
 
